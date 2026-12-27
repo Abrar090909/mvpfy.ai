@@ -1,4 +1,5 @@
 import { ArrowUpRight, Monitor, Moon, Sun } from 'lucide-react';
+import { cloudCallUrl, cloudNudgesOff, setCloudNudgesOff } from '../lib/cloudNudge';
 import { useEffect, useState } from 'react';
 import {
   AgentKind,
@@ -594,6 +595,9 @@ export default function SettingsView({
         </p>
       </section>
 
+      <div className="section-label mb-3 mt-7">mvpfy Cloud</div>
+      <CloudCard />
+
       <div className="section-label mb-3 mt-7">About</div>
       <section className="card flex flex-col gap-3 px-[18px] py-4">
         <div className="flex items-center gap-4">
@@ -714,5 +718,44 @@ function ModelPicker({
       ))}
       <option value="__custom__">Other…</option>
     </select>
+  );
+}
+
+/**
+ * mvpfy Cloud, always here and never pushed, with the switch that turns the
+ * suggestions elsewhere in the app off (lib/cloudNudge). Only a link.
+ */
+function CloudCard() {
+  const [off, setOff] = useState(cloudNudgesOff());
+  return (
+    <section className="card flex flex-col gap-3 px-[18px] py-4">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13.5px] font-medium">Feature1&apos;s software factory</p>
+          <p className="mt-0.5 text-[12.5px] text-muted">
+            The same loop for a whole team: features planned in Feature1 are built by hosted
+            runners, checked and opened as pull requests, with a test link everyone can try. Paid as
+            you go; this app stays free.
+          </p>
+        </div>
+        <button
+          onClick={() => void window.mvpfy.openExternal(cloudCallUrl('settings'))}
+          className="btn-secondary h-8 shrink-0 px-3.5"
+        >
+          Book a call
+        </button>
+      </div>
+      <label className="flex items-center gap-2 text-[12.5px] text-body">
+        <input
+          type="checkbox"
+          checked={!off}
+          onChange={(e) => {
+            setCloudNudgesOff(!e.target.checked);
+            setOff(!e.target.checked);
+          }}
+        />
+        Suggest mvpfy Cloud on large features and after a pull request
+      </label>
+    </section>
   );
 }

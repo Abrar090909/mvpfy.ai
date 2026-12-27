@@ -1,4 +1,6 @@
 import { ArrowDownUp, RefreshCw } from 'lucide-react';
+import { shouldShowBoardNudge, shouldShowShippedNudge } from '../lib/cloudNudge';
+import CloudNudge from './CloudNudge';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FeaturePlan, ProjectController } from '../hooks/useProjectController';
@@ -563,6 +565,14 @@ export default function PlanView({ c, onOpenTab }: Props) {
         <div className="mb-5 rounded-lg border border-danger/30 bg-danger-bg px-4 py-2.5 text-[13px] text-danger">
           {c.actionError}
         </div>
+      )}
+
+      {shouldShowBoardNudge(plan.stories, Boolean(active.runningStory)) && (
+        <CloudNudge place="board" openExternal={c.openExternal}>
+          <span className="font-medium text-ink">That is a few hours on this computer.</span> mvpfy
+          Cloud, Feature1&apos;s software factory, builds a feature like this while you are away and
+          opens the pull request for your team.
+        </CloudNudge>
       )}
 
       {/* git and gh say why in several lines, not one. A truncated line here
@@ -1565,44 +1575,52 @@ function RaisedPullRequests({ c, plan }: { c: ProjectController; plan: ProjectPl
   const urls = plan.prUrls ?? [];
   if (urls.length === 0) return null;
   return (
-    <section className="card mb-5 overflow-hidden border-go/30">
-      <div className="flex items-center gap-2 border-b border-line px-5 py-3">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-go" />
-        <span className="section-label text-go">
-          {urls.length === 1 ? 'Pull request raised' : `${urls.length} pull requests raised`}
-        </span>
-      </div>
-      <div className="px-5 py-3">
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <p className="text-[12px] text-muted">
-            What GitHub says about them now — checks and reviews arrive after mvpfy is done.
-          </p>
-          <button
-            onClick={() => c.refreshPrStates()}
-            disabled={c.prStatesLoading}
-            className="shrink-0 text-[11.5px] link disabled:text-muted disabled:no-underline"
-          >
-            {c.prStatesLoading ? 'Checking…' : 'Refresh'}
-          </button>
+    <>
+      {shouldShowShippedNudge(urls.length) && (
+        <CloudNudge place="shipped" openExternal={c.openExternal}>
+          <span className="font-medium text-ink">Shipped.</span> Want your team&apos;s plans built
+          like this without anyone&apos;s laptop? That is mvpfy Cloud.
+        </CloudNudge>
+      )}
+      <section className="card mb-5 overflow-hidden border-go/30">
+        <div className="flex items-center gap-2 border-b border-line px-5 py-3">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-go" />
+          <span className="section-label text-go">
+            {urls.length === 1 ? 'Pull request raised' : `${urls.length} pull requests raised`}
+          </span>
         </div>
-        <div className="flex flex-col items-start gap-1.5">
-          {urls.map((url) => {
-            const pr = c.prStates.find((x) => x.url === url);
-            return (
-              <div key={url} className="flex w-full flex-wrap items-center gap-x-2 gap-y-1">
-                <button
-                  onClick={() => c.openExternal(url)}
-                  className="max-w-full truncate font-mono text-[11.5px] link"
-                >
-                  {url.replace('https://', '')}
-                </button>
-                {pr && <PrBadges pr={pr} />}
-              </div>
-            );
-          })}
+        <div className="px-5 py-3">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <p className="text-[12px] text-muted">
+              What GitHub says about them now — checks and reviews arrive after mvpfy is done.
+            </p>
+            <button
+              onClick={() => c.refreshPrStates()}
+              disabled={c.prStatesLoading}
+              className="shrink-0 text-[11.5px] link disabled:text-muted disabled:no-underline"
+            >
+              {c.prStatesLoading ? 'Checking…' : 'Refresh'}
+            </button>
+          </div>
+          <div className="flex flex-col items-start gap-1.5">
+            {urls.map((url) => {
+              const pr = c.prStates.find((x) => x.url === url);
+              return (
+                <div key={url} className="flex w-full flex-wrap items-center gap-x-2 gap-y-1">
+                  <button
+                    onClick={() => c.openExternal(url)}
+                    className="max-w-full truncate font-mono text-[11.5px] link"
+                  >
+                    {url.replace('https://', '')}
+                  </button>
+                  {pr && <PrBadges pr={pr} />}
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
