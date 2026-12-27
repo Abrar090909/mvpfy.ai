@@ -1061,11 +1061,11 @@
       <span class="by">by Feature1</span>
     </a>
     <div class="links">
-      <a href="#how">How it works</a>
-      <a href="/prototype-to-production.html">Prototype → production</a>
-      <a href="#compare">Compare</a>
       <a href="#cloud">Cloud</a>
+      <a href="#how">How it works</a>
+      <a href="#compare">Compare</a>
       <a href="#faq">FAQ</a>
+      <a href="/prototype-to-production.html">Prototype → production</a>
     </div>
     <div class="right">
       <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch theme">
@@ -1223,12 +1223,87 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
     </div>
   </header>
 
+  <section id="cloud">
+    <div class="wrap">
+      <h2>mvpfy Cloud: the software factory<br>for your Feature1 plans.</h2>
+      <p class="lede">Feature1’s software factory. The desktop app is for a product manager making a
+      change; mvpfy Cloud is for a whole team’s plans: Feature1 hands over the work, and Cloud builds
+      it, checks it and opens the pull request, with nobody’s laptop involved.</p>
+      <div class="feats">
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m"><span style="color:var(--muted)">Feature1</span> &nbsp;Invoice reminders · 6 stories</div></div>
+            <div class="mini"><div class="m"><span class="g">✓</span> PR #128 opened · checks passed</div></div>
+          </div>
+          <div class="text"><h3>Plans in, pull requests out</h3>
+          <p>A feature planned in <a href="https://feature1.ai">Feature1</a> is picked up by your
+          workspace’s runner and comes back as a reviewed-ready pull request, its stories marked done.</p></div>
+        </div>
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m">Step 1 · 2 groups can run in parallel</div></div>
+            <div class="mini"><div class="m">then · Step 2 · reminder emails</div></div>
+          </div>
+          <div class="text"><h3>Planned, then built in groups</h3>
+          <p>Cloud reads the stories and your code first, groups what belongs together, and shows
+          which parts wait on which. Quick checks after each group, the full suite once at the end.</p></div>
+        </div>
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m"><span class="g">●</span> p7k2…acme.mvpfy.ai &nbsp;<span style="color:var(--faint)">web · mobile</span></div></div>
+            <div class="mini"><div class="m" style="font-family:var(--sans);color:var(--body)">“Show overdue invoices first” — changed, live.</div></div>
+          </div>
+          <div class="text"><h3>Test links for the whole team</h3>
+          <p>Every build gets a link anyone can try, web app and phone app side by side, with a demo
+          login. Ask for a change on the link itself and see it land.</p></div>
+        </div>
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m">Close read · touches payments, invoices table</div></div>
+            <div class="mini"><div class="m">Skim · copy and a screen</div></div>
+          </div>
+          <div class="text"><h3>A review queue for the CTO</h3>
+          <p>Pull requests sorted by what they touch, with what to read first and a picture of the
+          code they change, so review keeps up with the factory.</p></div>
+        </div>
+      </div>
+      <div class="plans">
+        <div class="card plan">
+          <span class="tier">mvpfy desktop</span>
+          <span class="price">Free, open source</span>
+          <p style="margin:0;color:var(--muted)">The IDE for product managers.</p>
+          <ul>
+            <li>Runs your real product on your Mac</li>
+            <li>Plain-language changes and feature boards</li>
+            <li>Pull requests your engineers review</li>
+            <li>MIT licensed; bring your own Claude Code or Codex</li>
+          </ul>
+          <div class="cta"><a class="btn btn-line" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download</a></div>
+        </div>
+        <div class="card plan">
+          <span class="tier">mvpfy Cloud by Feature1</span>
+          <span class="price">Pay as you go</span>
+          <p style="margin:0;color:var(--muted)">The software factory for your team.</p>
+          <ul>
+            <li>Hosted runners that build while you are away</li>
+            <li>Build plans, quick checks and full checks</li>
+            <li>Test links and chat for the whole team</li>
+            <li>An isolated workspace per team; your own Claude Code or Codex sign-in</li>
+          </ul>
+          <!-- The mvpfy Cloud call on cal.com; metadata[source] says which button the booking came from. -->
+          <div class="cta"><a class="btn btn-primary" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cloud" data-cloud-access>Book a call <svg class="icon"><use href="#i-right"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="feature1">
     <div class="wrap">
       <h2>Part of Feature1.<br>From intent to pull request.</h2>
       <p class="lede"><a href="https://feature1.ai">Feature1</a> is where product teams decide what to
       build. mvpfy is the engineering side of Feature1: it turns those plans into working software and
-      pull requests, on the product you already have.</p>
+      pull requests, on the product you already have. mvpfy plans one feature from a prompt; Feature1
+      holds the team’s ongoing decisions, customers and strategy.</p>
       <div class="plans">
         <div class="card plan">
           <span class="tier">Feature1 · intent to plan</span>
@@ -1372,29 +1447,6 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
     </div>
   </section>
 
-  <hr class="rule">
-
-  <section id="prototype">
-    <div class="wrap proto">
-      <div>
-        <h2>Your prototype works. Production is a different question.</h2>
-        <p style="margin-top:20px">The shortcuts that got something working in an afternoon — a seeded
-        demo login, sample data in the real database, payments in test mode — are exactly what hurts
-        once a stranger arrives.</p>
-        <p>mvpfy runs your Lovable, Replit or Bolt app on your own machine and tells you in plain
-        language what would go wrong on launch day. It can be specific because it set the environment
-        up itself, so it knows what is a stand-in and what is real. None of it is a rewrite.</p>
-        <a class="more" href="/prototype-to-production.html">Read the guide: prototype → production <svg class="icon"><use href="#i-right"/></svg></a>
-      </div>
-      <div>
-        <div class="card finding">Anyone who finds your site can sign in as the demo account<span class="sev b">blocker</span></div>
-        <div class="card finding">Your database is wiped every time you deploy<span class="sev b">blocker</span></div>
-        <div class="card finding">Checkout does not take real money<span class="sev b">blocker</span></div>
-        <div class="card finding">The session secret is a placeholder<span class="sev r">risk</span></div>
-      </div>
-    </div>
-  </section>
-
   <section id="compare">
     <div class="wrap">
       <h2>Built for the people who own the product.</h2>
@@ -1412,80 +1464,6 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
             <tr><th scope="row">Who reviews</th><td class="hl">Your engineers, in the PR</td><td>The engineer, inline</td><td>Nobody, or you</td></tr>
           </tbody>
         </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="cloud">
-    <div class="wrap">
-      <h2>mvpfy Cloud: a software factory<br>for the product you already have.</h2>
-      <p class="lede">Feature1’s software factory. The desktop app is for a product manager making a
-      change; mvpfy Cloud is for a whole team’s plans: Feature1 hands over the work, and Cloud builds
-      it, checks it and opens the pull request, with nobody’s laptop involved.</p>
-      <div class="feats">
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m"><span style="color:var(--muted)">Feature1</span> &nbsp;Invoice reminders · 6 stories</div></div>
-            <div class="mini"><div class="m"><span class="g">✓</span> PR #128 opened · checks passed</div></div>
-          </div>
-          <div class="text"><h3>Plans in, pull requests out</h3>
-          <p>A feature planned in <a href="https://feature1.ai">Feature1</a> is picked up by your
-          workspace’s runner and comes back as a reviewed-ready pull request, its stories marked done.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m">Step 1 · 2 groups can run in parallel</div></div>
-            <div class="mini"><div class="m">then · Step 2 · reminder emails</div></div>
-          </div>
-          <div class="text"><h3>Planned, then built in groups</h3>
-          <p>Cloud reads the stories and your code first, groups what belongs together, and shows
-          which parts wait on which. Quick checks after each group, the full suite once at the end.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m"><span class="g">●</span> p7k2…acme.mvpfy.ai &nbsp;<span style="color:var(--faint)">web · mobile</span></div></div>
-            <div class="mini"><div class="m" style="font-family:var(--sans);color:var(--body)">“Show overdue invoices first” — changed, live.</div></div>
-          </div>
-          <div class="text"><h3>Test links for the whole team</h3>
-          <p>Every build gets a link anyone can try, web app and phone app side by side, with a demo
-          login. Ask for a change on the link itself and see it land.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m">Close read · touches payments, invoices table</div></div>
-            <div class="mini"><div class="m">Skim · copy and a screen</div></div>
-          </div>
-          <div class="text"><h3>A review queue for the CTO</h3>
-          <p>Pull requests sorted by what they touch, with what to read first and a picture of the
-          code they change, so review keeps up with the factory.</p></div>
-        </div>
-      </div>
-      <div class="plans">
-        <div class="card plan">
-          <span class="tier">mvpfy desktop</span>
-          <span class="price">Free, open source</span>
-          <p style="margin:0;color:var(--muted)">The IDE for product managers.</p>
-          <ul>
-            <li>Runs your real product on your Mac</li>
-            <li>Plain-language changes and feature boards</li>
-            <li>Pull requests your engineers review</li>
-            <li>MIT licensed; bring your own Claude Code or Codex</li>
-          </ul>
-          <div class="cta"><a class="btn btn-line" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download</a></div>
-        </div>
-        <div class="card plan">
-          <span class="tier">mvpfy Cloud by Feature1</span>
-          <span class="price">Pay as you go</span>
-          <p style="margin:0;color:var(--muted)">The software factory for your team.</p>
-          <ul>
-            <li>Hosted runners that build while you are away</li>
-            <li>Build plans, quick checks and full checks</li>
-            <li>Test links and chat for the whole team</li>
-            <li>An isolated workspace per team; your own Claude Code or Codex sign-in</li>
-          </ul>
-          <!-- The mvpfy Cloud call on cal.com; metadata[source] says which button the booking came from. -->
-          <div class="cta"><a class="btn btn-primary" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cloud" data-cloud-access>Book a call <svg class="icon"><use href="#i-right"/></svg></a></div>
-        </div>
       </div>
     </div>
   </section>
@@ -1514,7 +1492,8 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
           language; once you agree, its user stories open on the feature's own board (To&nbsp;do,
           Coding, Testing, Done). The agent implements each story and opens a pull request; only you,
           after testing the story in the running app, can mark it done. You can plan several features
-          in parallel — each gets its own board.</p>
+          in parallel — each gets its own board. That is one feature from a prompt; for the team’s
+          ongoing decisions, customers and strategy, connect <a href="https://feature1.ai">Feature1</a>.</p>
         </details>
         <details>
           <summary>Is mvpfy free?<svg class="icon"><use href="#i-plus"/></svg></summary>
@@ -1650,7 +1629,7 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
         <a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/LICENSE">MIT license</a>
       </div>
     </div>
-    <p class="legal">© feature1. mvpfy is free software under the MIT license.</p>
+    <p class="legal">© 2026 Feature 1 (OPC) Private Limited. mvpfy is free software under the MIT license.</p>
   </div>
 </footer>
 
