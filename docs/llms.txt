@@ -61,6 +61,9 @@ can also plan one feature from a prompt on its own; Feature1 is where a team's p
 
 ## Blog
 
+- [What is a software factory?](https://mvpfy.ai/blog/what-is-a-software-factory.html): a system that turns agreed plans into checked,
+  reviewed software as a repeatable line — intake, planning, build, quality gates, a version
+  to try, review and record — and how mvpfy Cloud, Feature1's software factory, does it.
 - [Why mvpfy, if you already have Claude Code or Codex?](https://mvpfy.ai/blog/claude-code-codex-why-mvpfy.html): what mvpfy adds to
   the agent — a running product, a plan, a git worktree per feature, real checks and a
   pull request.
