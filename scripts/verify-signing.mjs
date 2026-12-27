@@ -15,25 +15,22 @@
  *
  * Exits non-zero on the first thing a user would hit.
  */
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { missingEntitlements, REQUIRED_ENTITLEMENTS } from '../packaging/signing.mjs';
 
 const RELEASE_DIR = 'release';
 
-/** Capture a command's output without throwing; signing tools use stderr. */
+/**
+ * Capture a command's output without throwing. Both streams are kept:
+ * codesign and spctl write their verdict to stderr even when they succeed.
+ */
 function run(file, args) {
-  try {
-    const stdout = execFileSync(file, args, {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    return { ok: true, out: stdout };
-  } catch (error) {
-    const out = `${error.stdout ?? ''}${error.stderr ?? ''}`;
-    return { ok: false, out: out || String(error.message ?? error) };
-  }
+  const result = spawnSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const out = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  if (result.error) return { ok: false, out: out || String(result.error.message) };
+  return { ok: result.status === 0, out };
 }
 
 /** The .app inside release/, or the .dmg if that is all there is. */
