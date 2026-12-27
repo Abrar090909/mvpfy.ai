@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="mvpfy by feature1">
+<meta property="og:site_name" content="mvpfy by Feature1">
 <meta property="og:title" content="Prototype to production: what breaks when real users arrive">
 <meta property="og:description" content="A demo login anyone can use, a database that wipes on deploy, payments in test mode. mvpfy tells you what stands between your prototype and real users — in plain language — then helps you fix it.">
 <meta property="og:url" content="https://mvpfy.ai/prototype-to-production.html">
@@ -65,7 +65,7 @@
     {"@type": "Question", "name": "What usually breaks when a prototype gets real users?", "acceptedAnswer": {"@type": "Answer", "text": "Six things, in rough order of how often they bite: the demo login still works, so anyone who finds the site can sign in as a full user; the database lives inside the preview container, so a redeploy wipes every customer account; checkout runs against a test or mock payment service, so customers get the product without being charged; the session secret is the same placeholder in every copy of the code, so a login can be forged; features were disabled to make local running possible and now return nothing; and there is no error tracking, so a failing checkout is silent."}},
     {"@type": "Question", "name": "How do I move my app off Lovable or Replit?", "acceptedAnswer": {"@type": "Answer", "text": "Push the project to GitHub — every one of these tools can do that — and from then on the code is yours. Run it on your own machine to prove it works outside their environment, check it for launch blockers, fix those, then deploy the container to any host. You do not need to rewrite the app; you need to replace the stand-ins the prototype was built on."}},
     {"@type": "Question", "name": "Do I need to rewrite my prototype before launching?", "acceptedAnswer": {"@type": "Answer", "text": "Almost never. The work is replacing stand-ins with real things — a real database with backups, real payment keys, real secrets — and deleting the demo data that let you click around. That is a list of specific changes, not a rewrite. The danger is not knowing which shortcuts are in there, which is exactly what a readiness check is for."}},
-    {"@type": "Question", "name": "What is mvpfy?", "acceptedAnswer": {"@type": "Answer", "text": "mvpfy is a free, MIT-licensed, open-source desktop app that runs an existing codebase on your own machine, checks it for launch blockers, and lets you describe changes in plain language that an AI coding agent applies. It is built by feature1. Because it sets the app up itself, it knows which parts of your product are stand-ins it had to create — which is why its readiness report can tell you what is pretend and what is real."}},
+    {"@type": "Question", "name": "What is mvpfy?", "acceptedAnswer": {"@type": "Answer", "text": "mvpfy is a free, MIT-licensed, open-source desktop app that runs an existing codebase on your own machine, checks it for launch blockers, and lets you describe changes in plain language that an AI coding agent applies. It is built by Feature1. Because it sets the app up itself, it knows which parts of your product are stand-ins it had to create — which is why its readiness report can tell you what is pretend and what is real."}},
     {"@type": "Question", "name": "Is mvpfy free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, MIT-licensed and free. It runs on top of an AI coding agent you bring yourself — Claude Code — so agent work bills to your own Anthropic account rather than to mvpfy."}}
   ]
 }
@@ -349,7 +349,7 @@
     <a class="brand" href="/" aria-label="mvpfy home">
       <img class="logo-dark" src="logo-dark.svg" alt="#mvpFY">
       <img class="logo-light" src="logo.svg" alt="#mvpFY">
-      <span class="by">by feature1</span>
+      <span class="by">by Feature1</span>
     </a>
     <div class="links">
       <a href="/">Home</a>

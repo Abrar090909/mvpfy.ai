@@ -1,6 +1,6 @@
 # mvpfy
 
-> mvpfy ("mvpfy by feature1") is a free, MIT-licensed, open-source desktop IDE for product
+> mvpfy ("mvpfy by Feature1") is a free, MIT-licensed, open-source desktop IDE for product
 > builders. It runs an existing codebase locally in Docker with a live preview and an
 > embedded VS Code (code-server) editor, lets someone non-technical describe changes in
 > plain language that an AI coding agent (Claude Code, optionally Codex CLI) applies, and

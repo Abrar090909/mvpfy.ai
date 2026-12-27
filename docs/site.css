@@ -269,9 +269,12 @@ a {
   gap: 6px;
 }
 @media (max-width: 860px) {
-  .nav .links,
-  .nav .brand .by {
+  .nav .links {
     display: none;
+  }
+  /* Part of the name: kept on a phone, only smaller. */
+  .nav .brand .by {
+    font-size: 11.5px;
   }
 }
 

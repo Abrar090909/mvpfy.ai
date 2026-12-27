@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mvpfy by feature1 — The open-source IDE for product managers</title>
-<meta name="description" content="Run your company's existing product locally and ship changes as pull requests. mvpfy by feature1 is a free, open-source PM IDE: describe a change or plan a whole feature — PRD, user stories, a board per feature — and ship every story as a PR. Like Lovable, for the product you already have.">
+<title>mvpfy by Feature1 — The open-source IDE for product managers</title>
+<meta name="description" content="Run your company's existing product locally and ship changes as pull requests. mvpfy by Feature1 is a free, open-source PM IDE: describe a change or plan a whole feature — PRD, user stories, a board per feature — and ship every story as a PR. Like Lovable, for the product you already have.">
 <link rel="canonical" href="https://mvpfy.ai/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
 
 <!-- Open Graph / Twitter -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="mvpfy by feature1">
-<meta property="og:title" content="mvpfy by feature1 — The open-source IDE for product managers">
+<meta property="og:site_name" content="mvpfy by Feature1">
+<meta property="og:title" content="mvpfy by Feature1 — The open-source IDE for product managers">
 <meta property="og:description" content="Describe a change to your existing product, see it running locally, ship it as a pull request — or plan whole features: PRD, user stories, a board per feature. Free, MIT-licensed, bring your own AI agent.">
 <meta property="og:url" content="https://mvpfy.ai/">
 <meta property="og:image" content="https://mvpfy.ai/icon.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="mvpfy by feature1 — The open-source IDE for product managers">
+<meta name="twitter:title" content="mvpfy by Feature1 — The open-source IDE for product managers">
 <meta name="twitter:description" content="Describe a change to your existing product, see it running locally, ship it as a pull request — or plan whole features: PRD, user stories, a board per feature. Free, MIT-licensed, bring your own AI agent.">
 <meta name="twitter:image" content="https://mvpfy.ai/icon.png">
 
@@ -27,7 +27,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "mvpfy",
-  "alternateName": "mvpfy by feature1",
+  "alternateName": "mvpfy by Feature1",
   "description": "mvpfy is a free, open-source desktop IDE for product managers. It clones a company's existing repositories, runs the product locally in Docker with a live preview and an embedded VS Code editor, and lets a PM describe changes in plain language that an AI coding agent applies and ships as pull requests. PMs can also plan whole features: mvpfy writes a minimal PRD in the Feature1 style for the PM to review and agree, then puts its user stories on a per-feature board and executes each story to a pull request the PM tests before marking done — with several features plannable in parallel.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Windows, Linux",
@@ -37,7 +37,8 @@
   "softwareHelp": "https://github.com/feature1-ai/mvpfy.ai#readme",
   "url": "https://mvpfy.ai/",
   "sameAs": ["https://github.com/feature1-ai/mvpfy.ai"],
-  "author": { "@type": "Organization", "name": "feature1", "url": "https://feature1.ai" }
+  "author": { "@type": "Organization", "name": "Feature1", "url": "https://feature1.ai" },
+  "publisher": { "@type": "Organization", "name": "Feature1", "url": "https://feature1.ai" }
 }
 </script>
 
@@ -47,7 +48,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type": "Question", "name": "What is mvpfy?", "acceptedAnswer": {"@type": "Answer", "text": "mvpfy is a free, open-source desktop IDE for product managers, built by feature1 (feature1.ai). It clones your company's existing repositories, runs the product locally in Docker with a live preview and an embedded VS Code editor, and lets you describe changes in plain language that an AI coding agent applies and ships as pull requests for your engineers to review. You can also plan whole features: mvpfy writes a minimal PRD you review and agree, then executes its user stories from a per-feature board."}},
+    {"@type": "Question", "name": "What is mvpfy?", "acceptedAnswer": {"@type": "Answer", "text": "mvpfy is a free, open-source desktop IDE for product managers, the engineering side of Feature1 (feature1.ai). It clones your company's existing repositories, runs the product locally in Docker with a live preview and an embedded VS Code editor, and lets you describe changes in plain language that an AI coding agent applies and ships as pull requests for your engineers to review. You can also plan whole features: mvpfy writes a minimal PRD you review and agree, then executes its user stories from a per-feature board."}},
     {"@type": "Question", "name": "Can mvpfy plan features and write PRDs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Describe a feature in a sentence or two and mvpfy studies your codebase and writes a minimal PRD in the Feature1 style — problem, solution, target users, success metrics, scope, flows, requirements. You review and refine the PRD in plain language; once you agree, its user stories open on the feature's own board (To do, Coding, Testing, Done). The agent implements each story and opens a pull request; only you, after testing the story in the running app, can mark it done. You can plan several features in parallel — each gets its own board."}},
     {"@type": "Question", "name": "Is mvpfy free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. mvpfy is MIT-licensed and free. It is a thin wrapper over AI coding agents you bring yourself — Claude Code (required) and optionally Codex CLI — so agent runs use your own Anthropic or OpenAI subscription."}},
     {"@type": "Question", "name": "How is mvpfy different from Cursor or Windsurf?", "acceptedAnswer": {"@type": "Answer", "text": "Cursor and Windsurf are code-first editors that make engineers faster, one reviewed diff at a time. mvpfy is product-first: the unit of work is a change to the product, described in plain language or picked from a user story. The PM never reads a diff — the output is a running app to look at and a pull request for engineers to review."}},
@@ -719,6 +720,42 @@
   .feat .text p a {
     color: var(--body);
   }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 40px;
+  }
+  .plan {
+    padding: 26px 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .plan .tier {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .plan .price {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .plan ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .plan .cta {
+    justify-content: flex-start;
+    margin-top: auto;
+    padding-top: 8px;
+  }
   .mini {
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -1021,12 +1058,13 @@
     <a class="brand" href="#" aria-label="mvpfy home">
       <img class="logo-dark" src="logo-dark.svg" alt="#mvpFY">
       <img class="logo-light" src="logo.svg" alt="#mvpFY">
-      <span class="by">by feature1</span>
+      <span class="by">by Feature1</span>
     </a>
     <div class="links">
       <a href="#how">How it works</a>
       <a href="/prototype-to-production.html">Prototype → production</a>
       <a href="#compare">Compare</a>
+      <a href="#cloud">Cloud</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="right">
@@ -1043,7 +1081,7 @@
 <main>
   <header class="hero">
     <div class="wrap">
-      <a class="eyebrow" href="https://feature1.ai">Open source · by <b>feature1</b></a>
+      <a class="eyebrow" href="https://github.com/feature1-ai/mvpfy.ai">Free and open source</a>
       <h1>The IDE for product managers.</h1>
       <p class="lede">Run your company's existing product on your own machine. Describe a change in
       plain language, watch it live, and ship it as a pull request your engineers review.</p>
@@ -1054,6 +1092,7 @@
       <p class="fine">Free and MIT-licensed · macOS, Windows and Linux on the
       <a href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">releases page</a> ·
       bring your own agent (<span class="mono">claude</span> or <span class="mono">codex</span>)</p>
+      <p class="fine">Building for a whole team? <a href="#cloud">See mvpfy Cloud, the software factory →</a></p>
 
       <div class="tabs-row">
         <div class="segmented" role="tablist" aria-label="What mvpfy does">
@@ -1183,6 +1222,37 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
       </div>
     </div>
   </header>
+
+  <section id="feature1">
+    <div class="wrap">
+      <h2>Part of Feature1.<br>From intent to pull request.</h2>
+      <p class="lede"><a href="https://feature1.ai">Feature1</a> is where product teams decide what to
+      build. mvpfy is the engineering side of Feature1: it turns those plans into working software and
+      pull requests, on the product you already have.</p>
+      <div class="plans">
+        <div class="card plan">
+          <span class="tier">Feature1 · intent to plan</span>
+          <span class="price">Decide what to build</span>
+          <ul>
+            <li>Ideas, customer voice and strategy in one place</li>
+            <li>PRDs, features and user stories with acceptance criteria</li>
+            <li>Priorities and the roadmap, kept honest</li>
+          </ul>
+          <div class="cta"><a class="btn btn-line" href="https://feature1.ai">Visit feature1.ai <svg class="icon"><use href="#i-right"/></svg></a></div>
+        </div>
+        <div class="card plan">
+          <span class="tier">mvpfy · plan to pull request</span>
+          <span class="price">Build it, see it, ship it</span>
+          <ul>
+            <li><b>mvpfy desktop</b>, free and open source: the IDE for product managers</li>
+            <li><b>mvpfy Cloud</b>, pay as you go: the software factory for your team</li>
+            <li>Stories marked done in Feature1 as their pull requests land</li>
+          </ul>
+          <div class="cta"><a class="btn btn-line" href="#cloud">Desktop or Cloud <svg class="icon"><use href="#i-right"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="how">
     <div class="wrap center">
@@ -1346,6 +1416,80 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
     </div>
   </section>
 
+  <section id="cloud">
+    <div class="wrap">
+      <h2>mvpfy Cloud: a software factory<br>for the product you already have.</h2>
+      <p class="lede">Feature1’s software factory. The desktop app is for a product manager making a
+      change; mvpfy Cloud is for a whole team’s plans: Feature1 hands over the work, and Cloud builds
+      it, checks it and opens the pull request, with nobody’s laptop involved.</p>
+      <div class="feats">
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m"><span style="color:var(--muted)">Feature1</span> &nbsp;Invoice reminders · 6 stories</div></div>
+            <div class="mini"><div class="m"><span class="g">✓</span> PR #128 opened · checks passed</div></div>
+          </div>
+          <div class="text"><h3>Plans in, pull requests out</h3>
+          <p>A feature planned in <a href="https://feature1.ai">Feature1</a> is picked up by your
+          workspace’s runner and comes back as a reviewed-ready pull request, its stories marked done.</p></div>
+        </div>
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m">Step 1 · 2 groups can run in parallel</div></div>
+            <div class="mini"><div class="m">then · Step 2 · reminder emails</div></div>
+          </div>
+          <div class="text"><h3>Planned, then built in groups</h3>
+          <p>Cloud reads the stories and your code first, groups what belongs together, and shows
+          which parts wait on which. Quick checks after each group, the full suite once at the end.</p></div>
+        </div>
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m"><span class="g">●</span> p7k2…acme.mvpfy.ai &nbsp;<span style="color:var(--faint)">web · mobile</span></div></div>
+            <div class="mini"><div class="m" style="font-family:var(--sans);color:var(--body)">“Show overdue invoices first” — changed, live.</div></div>
+          </div>
+          <div class="text"><h3>Test links for the whole team</h3>
+          <p>Every build gets a link anyone can try, web app and phone app side by side, with a demo
+          login. Ask for a change on the link itself and see it land.</p></div>
+        </div>
+        <div class="card feat">
+          <div class="art">
+            <div class="mini"><div class="m">Close read · touches payments, invoices table</div></div>
+            <div class="mini"><div class="m">Skim · copy and a screen</div></div>
+          </div>
+          <div class="text"><h3>A review queue for the CTO</h3>
+          <p>Pull requests sorted by what they touch, with what to read first and a picture of the
+          code they change, so review keeps up with the factory.</p></div>
+        </div>
+      </div>
+      <div class="plans">
+        <div class="card plan">
+          <span class="tier">mvpfy desktop</span>
+          <span class="price">Free, open source</span>
+          <p style="margin:0;color:var(--muted)">The IDE for product managers.</p>
+          <ul>
+            <li>Runs your real product on your Mac</li>
+            <li>Plain-language changes and feature boards</li>
+            <li>Pull requests your engineers review</li>
+            <li>MIT licensed; bring your own Claude Code or Codex</li>
+          </ul>
+          <div class="cta"><a class="btn btn-line" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download</a></div>
+        </div>
+        <div class="card plan">
+          <span class="tier">mvpfy Cloud by Feature1</span>
+          <span class="price">Pay as you go</span>
+          <p style="margin:0;color:var(--muted)">The software factory for your team.</p>
+          <ul>
+            <li>Hosted runners that build while you are away</li>
+            <li>Build plans, quick checks and full checks</li>
+            <li>Test links and chat for the whole team</li>
+            <li>An isolated workspace per team; your own Claude Code or Codex sign-in</li>
+          </ul>
+          <!-- The mvpfy Cloud call on cal.com; metadata[source] says which button the booking came from. -->
+          <div class="cta"><a class="btn btn-primary" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cloud" data-cloud-access>Book a call <svg class="icon"><use href="#i-right"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="faq">
     <div class="wrap center">
       <h2>Questions, answered plainly.</h2>
@@ -1354,8 +1498,9 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
       <div class="faq">
         <details>
           <summary>What is mvpfy?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>mvpfy is a free, open-source desktop IDE for product managers, built by
-          <a href="https://feature1.ai">feature1</a>. It clones your company's existing repositories,
+          <p>mvpfy is the engineering side of <a href="https://feature1.ai">Feature1</a>: a free,
+          open-source desktop IDE for product managers, with mvpfy Cloud as the paid software factory
+          for teams. It clones your company's existing repositories,
           runs the product locally in Docker with a live preview and an embedded VS&nbsp;Code editor,
           and lets you describe changes in plain language that an AI coding agent applies and ships as
           pull requests for your engineers to review. You can also plan whole features: mvpfy writes a
@@ -1373,9 +1518,26 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
         </details>
         <details>
           <summary>Is mvpfy free?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Yes. mvpfy is MIT-licensed and free. It is a thin wrapper over AI coding agents you bring
-          yourself — Claude Code, and optionally Codex CLI — so agent runs use your own Anthropic or
-          OpenAI subscription.</p>
+          <p>The desktop app is, and stays, MIT-licensed and free. It is a thin wrapper over AI coding
+          agents you bring yourself — Claude Code, and optionally Codex CLI — so agent runs use your own
+          Anthropic or OpenAI subscription. <a href="#cloud">mvpfy Cloud</a>, the hosted software
+          factory, is paid as you go.</p>
+        </details>
+        <details>
+          <summary>What is mvpfy Cloud?<svg class="icon"><use href="#i-plus"/></svg></summary>
+          <p>The same build loop, hosted, for a team instead of one laptop. Features planned in
+          <a href="https://feature1.ai">Feature1</a> are built by your workspace’s own runners, checked
+          and opened as pull requests; each build gets a test link the whole team can try and change by
+          chatting, and engineering leads get a review queue sorted by what each pull request touches.
+          It is paid as you go, and teams start with a <a href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-faq">30-minute call</a> while we onboard them.</p>
+        </details>
+        <details>
+          <summary>Where does my code run on mvpfy Cloud?<svg class="icon"><use href="#i-plus"/></svg></summary>
+          <p>In your workspace’s own containers, apart from every other workspace: its own network,
+          storage and Docker engine. The coding agent works in a sandbox that never holds your GitHub or
+          Feature1 sign-ins, and test links run on sample data unless you connect your own. As on the
+          desktop, the agent sends the code it needs to its model API under your own Claude Code or Codex
+          account.</p>
         </details>
         <details>
           <summary>How is mvpfy different from Cursor or Windsurf?<svg class="icon"><use href="#i-plus"/></svg></summary>
@@ -1393,10 +1555,10 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
         </details>
         <details>
           <summary>Does my code leave my machine?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>The product runs entirely locally: repositories are cloned to your machine and the app runs
+          <p>Not with the desktop app. The product runs entirely locally: repositories are cloned to your machine and the app runs
           in local Docker containers. When you ask the AI agent to make a change, the agent sends
           relevant code to its model API (Anthropic or OpenAI) under your own account — the same as using
-          Claude Code or Codex directly. mvpfy itself has no server and collects nothing.</p>
+          Claude Code or Codex directly. The desktop app has no server and collects nothing.</p>
         </details>
         <details>
           <summary>What do I need to run mvpfy?<svg class="icon"><use href="#i-plus"/></svg></summary>
@@ -1449,10 +1611,11 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
     <div class="wrap">
       <h2>Ship your next change yourself.</h2>
       <p class="lede" style="margin-left:auto;margin-right:auto">Free, open source and local. Your
-      engineers still get the last word — in the PR.</p>
+      engineers still get the last word — in the PR. For a whole team’s plans, mvpfy Cloud builds them
+      for you.</p>
       <div class="cta">
         <a class="btn btn-primary btn-lg" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg><span>Download mvpfy</span></a>
-        <a class="btn btn-line btn-lg" href="https://github.com/feature1-ai/mvpfy.ai">View source</a>
+        <a class="btn btn-line btn-lg" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cta" data-cloud-access>Book a call about Cloud</a>
       </div>
     </div>
   </section>
@@ -1464,13 +1627,14 @@ Waiting on you: test it in the App tab, then move it to Done.</pre>
       <div class="about">
         <img class="logo-dark" src="logo-dark.svg" alt="#mvpFY">
         <img class="logo-light" src="logo.svg" alt="#mvpFY">
-        <p>The open-source IDE for product managers, by <a href="https://feature1.ai" style="display:inline;margin:0;color:var(--body)">feature1</a>.</p>
+        <p><b>mvpfy by <a href="https://feature1.ai" style="display:inline;margin:0;color:var(--body)">Feature1</a></b>: the open-source IDE for product managers, and mvpfy Cloud, the software factory for teams.</p>
       </div>
       <div>
         <h4>Product</h4>
         <a href="#how">How it works</a>
         <a href="/prototype-to-production.html">Prototype → production</a>
         <a href="#compare">Compare</a>
+        <a href="#cloud">mvpfy Cloud</a>
         <a href="#faq">FAQ</a>
       </div>
       <div>
