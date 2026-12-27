@@ -41,6 +41,10 @@ can also plan one feature from a prompt on its own; Feature1 is where a team's p
   the output is a running app and a pull request.
 - vs Lovable / Replit / Bolt: those build new apps in their cloud. mvpfy works on the
   company's existing repositories, and changes leave as reviewed pull requests, not deploys.
+- vs using Claude Code or Codex directly: the agent writes the code; mvpfy runs the
+  product, plans the work, keeps each feature on its own git worktree and branch (so
+  several versions stay independent), checks it with the repository's tests and opens the
+  pull request — on the customer's own agent plan. More: https://mvpfy.ai/blog/claude-code-codex-why-mvpfy.html
 - vs Devin-style agents: mvpfy Cloud starts from Feature1 plans, runs on the customer's own
   agent subscription, and shows test links and a review queue for the whole team.
 - Privacy, desktop: no mvpfy server; repositories and the running product stay on the
@@ -54,6 +58,12 @@ can also plan one feature from a prompt on its own; Feature1 is where a team's p
 - Maker: Feature1 — Feature 1 (OPC) Private Limited, Chennai, India.
 - Source: https://github.com/feature1-ai/mvpfy.ai
 - Download: https://github.com/feature1-ai/mvpfy.ai/releases/latest
+
+## Blog
+
+- [Why mvpfy, if you already have Claude Code or Codex?](https://mvpfy.ai/blog/claude-code-codex-why-mvpfy.html): what mvpfy adds to
+  the agent — a running product, a plan, a git worktree per feature, real checks and a
+  pull request.
 
 ## Guides
 
