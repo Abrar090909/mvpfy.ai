@@ -11,6 +11,7 @@ import {
   RunOutputEvent,
   UpdateStatus,
 } from '../shared/types';
+import type { RunAgentUnitsRequest } from '../shared/agentUnits';
 
 function subscribe<T>(channel: string, cb: (payload: T) => void): () => void {
   const listener = (_ev: IpcRendererEvent, payload: T) => cb(payload);
@@ -41,8 +42,10 @@ const api: MvpfyApi = {
   createBlankProject: (name: string, remote: BlankProjectRemote) =>
     ipcRenderer.invoke('create-blank-project', name, remote),
   pickDirectory: () => ipcRenderer.invoke('pick-directory'),
-  deleteProject: (workspacePath: string) => ipcRenderer.invoke('delete-project', workspacePath),
+  deleteProject: (workspacePath: string, projectKey?: string) =>
+    ipcRenderer.invoke('delete-project', workspacePath, projectKey),
   runAgent: (req: RunAgentRequest) => ipcRenderer.invoke('run-agent', req),
+  runAgentUnits: (req: RunAgentUnitsRequest) => ipcRenderer.invoke('run-agent-units', req),
   stopRun: (runId: string) => ipcRenderer.invoke('stop-run', runId),
   dockerCompose: (runId: string, repoPath: string, action: ComposeAction) =>
     ipcRenderer.invoke('docker-compose', runId, repoPath, action),
@@ -53,6 +56,7 @@ const api: MvpfyApi = {
   seed: (runId: string, workspacePath: string) => ipcRenderer.invoke('seed', runId, workspacePath),
   composeStatus: (workspacePath: string) => ipcRenderer.invoke('compose-status', workspacePath),
   composeProgress: (workspacePath: string) => ipcRenderer.invoke('compose-progress', workspacePath),
+  dockerAdvice: () => ipcRenderer.invoke('docker-advice'),
   ideStatus: (workspacePath: string) => ipcRenderer.invoke('ide-status', workspacePath),
   cliLogin: (runId: string, tool: string) => ipcRenderer.invoke('cli-login', runId, tool),
   registerMcpServer: (runId, name, url, agent) =>

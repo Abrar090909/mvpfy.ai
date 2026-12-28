@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why mvpfy, if you already have Claude Code or Codex? | mvpfy by Feature1</title>
+<meta name="description" content="Claude Code and Codex write the code. mvpfy runs your product, plans the work, keeps each feature on its own git worktree, checks it with your tests and ships a pull request — on the agent you already pay for.">
+<link rel="canonical" href="https://mvpfy.ai/blog/claude-code-codex-why-mvpfy.html">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="mvpfy by Feature1">
+<meta property="og:title" content="Why mvpfy, if you already have Claude Code or Codex?">
+<meta property="og:description" content="Claude Code and Codex write the code. mvpfy runs your product, plans the work, keeps each feature on its own git worktree, checks it with your tests and ships a pull request — on the agent you already pay for.">
+<meta property="og:url" content="https://mvpfy.ai/blog/claude-code-codex-why-mvpfy.html">
+<meta property="og:image" content="https://mvpfy.ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why mvpfy, if you already have Claude Code or Codex?">
+<meta name="twitter:description" content="Claude Code and Codex write the code. mvpfy runs your product, plans the work, keeps each feature on its own git worktree, checks it with your tests and ships a pull request — on the agent you already pay for.">
+<meta name="twitter:image" content="https://mvpfy.ai/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Why mvpfy, if you already have Claude Code or Codex?",
+  "description": "Claude Code and Codex write the code. mvpfy runs your product, plans the work, keeps each feature on its own git worktree, checks it with your tests and ships a pull request — on the agent you already pay for.",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "mainEntityOfPage": "https://mvpfy.ai/blog/claude-code-codex-why-mvpfy.html",
+  "image": "https://mvpfy.ai/og.png",
+  "author": {
+    "@type": "Organization",
+    "@id": "https://feature1.ai/#organization",
+    "name": "Feature1",
+    "url": "https://feature1.ai"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://feature1.ai/#organization",
+    "name": "Feature1",
+    "url": "https://feature1.ai"
+  },
+  "about": [
+    "Claude Code",
+    "Codex",
+    "AI coding agents",
+    "git worktree",
+    "product managers",
+    "software factory"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does mvpfy replace Claude Code or Codex?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. mvpfy runs them. The agent writes the code; mvpfy gives it your running product, a plan and checks, and turns the result into a pull request."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I pay twice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The desktop app is free and the agent runs on your own Claude Code or Codex plan. mvpfy Cloud adds $5 per runner-hour for the hosted runners; the agent is still on your plan."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I work on several features at once?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Each feature gets its own git worktree on its own branch, in every repository of the product, so changes stay independent and you switch the running app to whichever one you want to try."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should engineers use mvpfy?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An engineer in their own editor is well served by Claude Code or Codex directly. mvpfy is for the person who owns the product, and mvpfy Cloud is for a team whose plans should be built without anyone at a terminal."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  try {
+    var t = localStorage.getItem('mvpfy-site-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  /* An article: one readable column, the site's type a size down. */
+  .article .wrap {
+    max-width: 800px;
+  }
+  .article p {
+    text-wrap: pretty;
+  }
+  .article .hero {
+    position: relative;
+    padding: 88px 0 0;
+  }
+  .article .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 520px;
+    background: var(--glow);
+    pointer-events: none;
+  }
+  .article h1 {
+    margin-top: 24px;
+    font-size: clamp(38px, 5.6vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+  .article h2 {
+    font-size: clamp(28px, 3.6vw, 38px);
+    letter-spacing: -0.035em;
+  }
+  .sub {
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.55;
+  }
+  .sub strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .article section {
+    padding-top: 96px;
+  }
+  .article section p {
+    color: var(--body);
+    font-size: 16.5px;
+  }
+  .article section .lede {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .article section .lede + p,
+  .article section p + p {
+    margin-top: 16px;
+  }
+
+  /* The lead answer — the paragraph an answer engine should be able to lift whole. */
+  .answer {
+    margin-top: 40px;
+    padding: 24px 26px;
+  }
+  .answer h2.label {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .answer p {
+    margin: 0;
+    color: var(--body);
+    font-size: 16px;
+  }
+  .answer p + p {
+    margin-top: 12px;
+  }
+  .answer em,
+  .article em {
+    color: var(--ink);
+    font-style: normal;
+  }
+
+  .finding {
+    margin-top: 12px;
+    padding: 20px 22px;
+  }
+  .finding:first-of-type {
+    margin-top: 32px;
+  }
+  .finding .top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .finding h3 {
+    flex: 1;
+    min-width: 0;
+  }
+  .sev {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font: 500 11.5px var(--mono);
+    white-space: nowrap;
+  }
+  .sev.b {
+    border: 1px solid var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  .sev.r {
+    border: 1px solid var(--line-strong);
+    color: var(--body);
+  }
+  .article .finding p {
+    margin: 8px 0 0;
+    font-size: 15.5px;
+  }
+  .article .finding p.fix {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-subtle);
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .finding .fix b {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  ol.steps {
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: s;
+  }
+  ol.steps li {
+    position: relative;
+    counter-increment: s;
+    padding: 0 0 28px 56px;
+  }
+  ol.steps li::before {
+    content: counter(s, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: -3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--muted);
+    font: 500 12px var(--mono);
+  }
+  ol.steps li::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 36px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--line-subtle);
+  }
+  ol.steps li:last-child::after {
+    display: none;
+  }
+  .article ol.steps p {
+    margin: 6px 0 0;
+    font-size: 15.5px;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .fine {
+    margin: 16px 0 0;
+    color: var(--faint) !important;
+    font-size: 14px !important;
+  }
+
+  .faq {
+    margin-top: 36px;
+    border-top: 1px solid var(--line-subtle);
+  }
+  .faq details {
+    border-bottom: 1px solid var(--line-subtle);
+  }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 4px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary h3 {
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .faq summary .icon {
+    color: var(--muted);
+    transition: transform 160ms ease;
+  }
+  .faq details[open] summary .icon {
+    transform: rotate(45deg);
+  }
+  .article .faq details p {
+    margin: 0;
+    padding: 0 4px 24px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .article .hero {
+      padding-top: 56px;
+    }
+    .sub {
+      font-size: 17px;
+    }
+    .article section {
+      padding-top: 72px;
+    }
+    .finding .top {
+      flex-wrap: wrap;
+      row-gap: 6px;
+    }
+    .finding .top h3 {
+      flex-basis: 100%;
+    }
+    ol.steps li {
+      padding-left: 48px;
+    }
+    .cta {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
+<style>
+  .article table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 15px; }
+  .article th, .article td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .article thead th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; }
+  .article tbody th { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .article td.hl { color: var(--ink); }
+  .article .tablewrap { overflow-x: auto; }
+  .post-list { list-style: none; padding: 0; margin: 32px 0 0; display: flex; flex-direction: column; gap: 14px; }
+  .post-list a { display: block; padding: 20px 22px; text-decoration: none; }
+  .post-list h2 { font-size: 20px; margin: 0; color: var(--ink); }
+  .post-list p { margin: 8px 0 0; color: var(--muted); }
+  .post-list .date { font-size: 13px; color: var(--faint); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="mvpfy home">
+      <img class="logo-dark" src="/logo-dark.svg" alt="#mvpFY">
+      <img class="logo-light" src="/logo.svg" alt="#mvpFY">
+      <span class="by">by Feature1</span>
+    </a>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/blog/">Blog</a>
+      <a href="#versions">Versions</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="right">
+      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch theme">
+        <svg class="icon theme-sun"><use href="#i-sun"/></svg>
+        <svg class="icon theme-moon" style="display:none"><use href="#i-moon"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/feature1-ai/mvpfy.ai" aria-label="mvpfy on GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
+      <a class="btn btn-primary" href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download</a>
+    </div>
+  </div>
+</nav>
+
+<main class="article">
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Blog · 27 December 2026</span>
+      <h1>Why mvpfy, if you already have Claude Code or Codex?</h1>
+      <p class="sub">Claude Code and Codex are excellent at writing code. mvpfy is everything around
+      that: a running product, a plan, real checks, independent versions in progress and a pull request — on the
+      agent you already pay for.</p>
+
+      <div class="card answer">
+        <h2 class="label">The short answer</h2>
+        <p>The coding agent is the engine. mvpfy is the rest of the car: it sets up and runs your product,
+        turns an idea into stories with criteria, keeps every feature in progress on its own branch, believes
+        the repository's tests rather than the agent's word, and hands engineers a pull request.</p>
+        <p>The agent still does the writing, on your own Claude Code or Codex plan. What changes is who can
+        drive it — a product manager, through a window instead of a terminal — and, with mvpfy Cloud, that
+        it keeps building while nobody is watching.</p>
+      </div>
+    </div>
+  </header>
+
+  <section id="what-it-adds">
+    <div class="wrap">
+      <h2>What mvpfy adds to the agent</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">The agent on its own</th><th scope="col">With mvpfy</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Running the product</th><td>You set up Docker, <span class="mono">.env</span>, databases and demo logins</td><td class="hl">One click: the product runs, with demo logins and stand-ins for missing services</td></tr>
+            <tr><th scope="row">Who can use it</th><td>Someone at home in a terminal and git</td><td class="hl">A product manager, through a preview and plain words</td></tr>
+            <tr><th scope="row">From idea to work</th><td>One prompt at a time</td><td class="hl">A PRD, then user stories with criteria, on a board per feature</td></tr>
+            <tr><th scope="row">Work in progress</th><td>One checkout; parallel work collides</td><td class="hl">A git worktree and branch per feature, so versions stay independent</td></tr>
+            <tr><th scope="row">“Done” means</th><td>The agent says it is done</td><td class="hl">The repository's own tests pass, checked by mvpfy</td></tr>
+            <tr><th scope="row">Output</th><td>Changes in a folder</td><td class="hl">A pull request engineers review, the stories marked in Feature1</td></tr>
+            <tr><th scope="row">With Cloud</th><td>Runs while your laptop is open</td><td class="hl">Builds while you are away, with test links and a review queue</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="versions">
+    <div class="wrap">
+      <h2>Several versions of your product, side by side</h2>
+      <p class="lede">With one checkout, an agent working on two things at once is two things
+      colliding. mvpfy gives every feature its own copy.</p>
+      <p>When a feature starts building, mvpfy adds a <strong>git worktree</strong> for it in every
+      repository of the product, on its own branch cut from the trunk. Stories are built there, so the copy
+      you are testing from is never touched, and a second or third feature can be in progress at the same
+      time without stepping on the first. Worktrees share the repository's history, so each branch's commits
+      are there the moment a pull request is raised.</p>
+      <p>To try one, switch the running app to it: mvpfy checks that feature out, applies its migrations and
+      restarts, and the preview shows that version. On mvpfy Cloud the same idea goes further — every build
+      gets its own checkout and its own test link, so the team can try several versions at once.</p>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Who should use which</h2>
+      <p><strong>An engineer in their own editor:</strong> Claude Code or Codex directly. They already have
+      the environment, the branches and the review habit; mvpfy would add little.</p>
+      <p><strong>A product manager who wants to change the real product:</strong> mvpfy desktop. Free and open
+      source; the agent runs on your own plan.</p>
+      <p><strong>A team whose plans should get built without anyone at a terminal:</strong> mvpfy Cloud,
+      Feature1's software factory. $5 per runner-hour, $50 monthly minimum.</p>
+      <div class="cta" style="justify-content:flex-start">
+        <a class="btn btn-primary" href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download mvpfy</a>
+        <a class="btn btn-line" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-blog-claude-code">Book a call about Cloud</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details>
+          <summary><h3>Does mvpfy replace Claude Code or Codex?</h3><svg class="icon"><use href="#i-plus"/></svg></summary>
+          <p>No. mvpfy runs them. The agent writes the code; mvpfy gives it your running product, a plan and checks, and turns the result into a pull request.</p>
+        </details>
+        <details>
+          <summary><h3>Do I pay twice?</h3><svg class="icon"><use href="#i-plus"/></svg></summary>
+          <p>No. The desktop app is free and the agent runs on your own Claude Code or Codex plan. mvpfy Cloud adds $5 per runner-hour for the hosted runners; the agent is still on your plan.</p>
+        </details>
+        <details>
+          <summary><h3>Can I work on several features at once?</h3><svg class="icon"><use href="#i-plus"/></svg></summary>
+          <p>Yes. Each feature gets its own git worktree on its own branch, in every repository of the product, so changes stay independent and you switch the running app to whichever one you want to try.</p>
+        </details>
+        <details>
+          <summary><h3>Should engineers use mvpfy?</h3><svg class="icon"><use href="#i-plus"/></svg></summary>
+          <p>An engineer in their own editor is well served by Claude Code or Codex directly. mvpfy is for the person who owns the product, and mvpfy Cloud is for a team whose plans should be built without anyone at a terminal.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div class="about">
+        <img class="logo-dark" src="/logo-dark.svg" alt="#mvpFY">
+        <img class="logo-light" src="/logo.svg" alt="#mvpFY">
+        <p><b>mvpfy by <a href="https://feature1.ai" style="display:inline;margin:0;color:var(--body)">Feature1</a></b>: the open-source IDE for product managers, and mvpfy Cloud, the software factory for teams.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <a href="/">Home</a>
+        <a href="/#how">How it works</a>
+        <a href="/#compare">Compare</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/blog/">Blog</a>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="https://github.com/feature1-ai/mvpfy.ai">GitHub</a>
+        <a href="https://github.com/feature1-ai/mvpfy.ai/releases">Releases</a>
+        <a href="https://github.com/feature1-ai/mvpfy.ai#readme">Docs</a>
+        <a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/CONTRIBUTING.md">Contributing</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="https://feature1.ai">feature1.ai</a>
+        <a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/LICENSE">MIT license</a>
+      </div>
+    </div>
+    <p class="legal">© 2026 Feature 1 (OPC) Private Limited. mvpfy is free software under the MIT license.</p>
+  </div>
+</footer>
+
+<script src="/site.js"></script>
+</body>
+</html>

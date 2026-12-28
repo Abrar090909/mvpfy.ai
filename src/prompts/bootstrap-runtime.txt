@@ -54,6 +54,16 @@ Follow these steps:
      preview. Build it in Docker with an open-source Flutter image (e.g.
      cirruslabs/flutter) via `flutter build web` and serve the output with nginx on port
      {basePort}. Note in mvpfy-run.md that this is a web preview of a mobile app.
+     When the repository ALSO has a web app (a Flutter app in mobile/ beside backend/ and
+     frontend/), the web app keeps {basePort}: serve the Flutter web build from its own
+     compose service on the next free port of your block, published as "<port>:<port>", and
+     record it in mvpfy.yml as:
+       mobile:
+         kind: flutter-web
+         port: <that port>
+         note: <one line: a web build of the phone app, shown phone-sized>
+     Pass the API base with --dart-define (e.g. API_BASE_URL=${MVPFY_LINK_URL:-http://<LAN-IP>:<backend port>})
+     when the app reads one, so the phone app talks to this stack's backend.
    • React Native with Expo (or react-native-web): serve the web export on {basePort} when
      the app supports web. ALSO run the Expo/Metro dev server as a compose service and
      record its URL in mvpfy.yml as:
@@ -62,12 +72,16 @@ Follow these steps:
          expo_url: exp://<LAN-IP-of-this-machine>:8081
          note: <one line telling the PM what to expect>
      (detect the machine's LAN IP; the app shows this as a QR code the PM scans with the
-     free Expo Go app to see the real native app on their phone).
+     free Expo Go app to see the real native app on their phone). Publish the Expo port
+     from that compose service, as "8081:8081", so the port says which service it is.
    • Bare React Native / Flutter with no web support: run Metro and every backend service
      anyway, add the `mobile:` block with a note explaining that the native UI needs a
      simulator and which command to use — never fake a preview.
    • Mobile apps must point their API base URL at the machine's LAN IP (not localhost or a
-     Docker hostname) so a real phone can reach the local backend.
+     Docker hostname) so a real phone can reach the local backend. When the app is served
+     from a hosted test link, docker compose runs with MVPFY_LINK_URL set to the public
+     address of the main app on {basePort}: build the API base from it when it is set, e.g.
+     EXPO_PUBLIC_API_URL: ${MVPFY_LINK_URL:-http://<LAN-IP>:<backend port>}.
 
 5. Only if you are genuinely blocked — for example you need the URL of the real backend repo,
    or a credential that cannot be defaulted — write a short numbered list of questions to
@@ -209,11 +223,17 @@ Rules:
 • A remote component is not a fallback. If its address does not answer, say so plainly in
   mvpfy-run.md and let it fail loudly — quietly standing in for something the product
   manager told you is real is how they end up testing against fake data without knowing.
-• The main user-facing app must be exposed on host port {basePort}; give other repos' apps
-  their own nearby host ports and record them all in mvpfy.yml and mvpfy-run.md.
+• The main user-facing app must be exposed on host port {basePort}. EVERY other host port
+  this stack publishes — other repos' apps, APIs, databases, mail inboxes, dev servers —
+  must come from {basePort}–{portRangeEnd}, and nowhere else. Other projects on this machine
+  own the ports outside that range, so never publish outside it even when a port looks free:
+  their stacks may simply be stopped right now. Publish only what someone needs to open from
+  the host; services that only talk to each other need no host port at all. Record every
+  published port in mvpfy.yml and mvpfy-run.md.
 • In mvpfy.yml the main app's `host_port` and the port in its `url` must be identical and
   must be the port actually published in docker-compose.mvpfy.yml. If {basePort} truly
-  cannot be used, pick the nearest free port and write THAT consistently everywhere — the
+  cannot be used, pick the nearest free port in {basePort}–{portRangeEnd} and write THAT
+  consistently everywhere — the
   app reads mvpfy.yml to know where to find the running product.
 • Run the app in DEVELOPMENT mode: bind-mount the repository source into the container and
   start it with the framework's own file watcher, so editing the code changes the running
@@ -287,6 +307,14 @@ Rules:
   idempotent: create the account when it is absent, leave it untouched when it is already
   there, so it survives every restart and rebuild. Seed any sample data the product manager
   needs to see the product working the same way, and never overwrite data that is there.
+• One demo login for every part. When a part signs people in somewhere else — an admin
+  dashboard with its own credentials, or a phone app whose only sign-ins are Apple, Google
+  or a phone code but which has a demo or reviewer email-and-password screen — make the same
+  MVPFY_DEMO_EMAIL / MVPFY_DEMO_PASSWORD work there too, in the same idempotent seed. Use the
+  product's own way of creating that account (its provisioning script or service) rather
+  than writing its rows by hand, and check afterwards that the sign-in it backs accepts the
+  login. A phone app is also tried as a web page, where native sign-ins cannot run, so its
+  email-and-password route is the one the product manager will use.
 • Initialize fresh databases from the committed schema file when the framework keeps one
   (Rails db/schema.rb or structure.sql → `rails db:schema:load`, Django, Prisma, …), NOT by
   replaying the full migration history — old migration chains are often broken when run from
@@ -297,6 +325,28 @@ Rules:
   dependency rule above: a Dockerfile written to ship the product installs production
   dependencies only, and the watcher will not be in it.
 • Use official base images only.
+• Give every build context a .dockerignore, and put the dependency and VCS directories in
+  it: .git, node_modules (and **/node_modules), .venv, __pycache__, vendor/bundle, .next,
+  .gradle, build caches, logs. Without one, `docker build` tars the entire directory and
+  ships it to the daemon BEFORE it reads the Dockerfile — and on a brownfield checkout
+  nearly all of that is the dependency tree the image is about to install for itself. A
+  typical repository is a couple of megabytes of source under several hundred of
+  node_modules, so the context is a hundred times larger than anything that affects the
+  image, and mvpfy builds on every start. If a .dockerignore already exists, add the
+  missing entries and leave the rest of it alone.
+• Install dependencies through a BuildKit cache mount so a one-package change does not
+  reinstall everything:
+    RUN --mount=type=cache,target=/root/.npm npm ci
+  (pip: target=/root/.cache/pip; bundler: /usr/local/bundle/cache; go: /root/.cache/go-build;
+  maven: /root/.m2; gradle: /root/.gradle). Copy the manifest and lockfile and install BEFORE
+  copying the rest of the source, so editing a source file does not invalidate the install
+  layer. These two together are the difference between a rebuild of seconds and one of
+  minutes, and the PM pays that difference every time a story adds a package.
+{watcherNote}
+• Point every watcher away from the directories it must not walk. A watcher that recurses
+  into node_modules, .git or a build output directory spends its startup there and holds
+  thousands of file handles open: set the framework's ignore list (nodemon's `ignore`,
+  vite's `server.watch.ignored`, webpack's `watchOptions.ignored`) to exclude them.
 • Keep images SLIM — builds run on a PM's laptop and network. Do not apt-get compiler
   toolchains or large packages (chromium, g++, libvips-dev, …) unless the app provably
   needs them: modern npm packages ship prebuilt binaries (sharp needs no libvips build,

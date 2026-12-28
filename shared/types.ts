@@ -1,5 +1,7 @@
 // Types shared between the Electron main process and the renderer.
 
+import type { RunAgentUnitsRequest } from './agentUnits';
+
 export type AgentKind = 'claude' | 'codex';
 
 /**
@@ -211,7 +213,30 @@ export interface Settings {
    * from the same person would then diverge for no visible reason.
    */
   defaultStack: string;
+  /**
+   * How the app looks. Absent means dark — the workspace was designed dark
+   * first — and 'system' follows the operating system as it changes.
+   */
+  theme?: ThemeChoice;
 }
+
+export type ThemeChoice = 'dark' | 'light' | 'system';
+
+/** The theme actually shown, given a choice and whether the OS prefers light. */
+export function resolveTheme(
+  choice: ThemeChoice | undefined,
+  systemPrefersLight: boolean
+): 'dark' | 'light' {
+  if (choice === 'light') return 'light';
+  if (choice === 'system') return systemPrefersLight ? 'light' : 'dark';
+  return 'dark';
+}
+
+/** Each theme's canvas colour, for painting a window before its page loads. */
+export const THEME_BACKGROUND: Record<'dark' | 'light', string> = {
+  dark: '#0B0B0D',
+  light: '#FAFAFA',
+};
 
 /**
  * Deliberately ordinary, and deliberately close to what the bootstrap step
@@ -475,6 +500,8 @@ export const GENERATED_FILES = [
   'mvpfy-run.md',
 ] as const;
 
+/** Which steps of setup are finished and checked, so a retry starts at the one that is not. */
+export const SETUP_PROGRESS_FILE = 'mvpfy-setup.json';
 /** The bootstrap agent writes questions here when it is blocked on PM input. */
 export const QUESTIONS_FILE = 'mvpfy-questions.md';
 /** PM answers are saved here; the agent reads them on the next bootstrap run. */
@@ -569,10 +596,14 @@ export const RELEASES_URL = 'https://github.com/feature1-ai/mvpfy.ai/releases/la
 /**
  * Direct link to a version's macOS installer.
  *
- * Windows and Linux update themselves; macOS cannot install an update it
- * cannot verify, and these builds are unsigned. Sending someone to a releases
- * page to find the right file among eleven is the worst of both — this at
- * least starts the download of the one they want.
+ * Every platform updates itself now that the Mac builds are signed, so this is
+ * the fallback for the case where the app knows a version exists but does not
+ * have it: a download that failed, or one still running. Sending someone to a
+ * releases page to find the right file among eleven is the worst of both —
+ * this at least starts the download of the one they want.
+ *
+ * It is also the only route from a pre-signing build, which cannot update
+ * itself to a signed one at all.
  */
 export function macInstallerUrl(version: string): string {
   return (
@@ -629,8 +660,14 @@ export interface MvpfyApi {
   ): Promise<CreateProjectResult & { remoteError?: string }>;
   /** Chosen folders, in pick order. Empty when the dialog was cancelled. */
   pickDirectory(): Promise<string[]>;
-  deleteProject(workspacePath: string): Promise<{ ok: boolean; error?: string }>;
+  /** `projectKey` names its feature checkouts (worktreeProjectKey), removed too. */
+  deleteProject(
+    workspacePath: string,
+    projectKey?: string
+  ): Promise<{ ok: boolean; error?: string }>;
   runAgent(req: RunAgentRequest): Promise<void>;
+  /** Agent work done as checked steps, seen from the window as one run. */
+  runAgentUnits(req: RunAgentUnitsRequest): Promise<void>;
   stopRun(runId: string): Promise<void>;
   dockerCompose(runId: string, repoPath: string, action: ComposeAction): Promise<void>;
   ide(runId: string, workspacePath: string, action: 'up' | 'down', port?: number): Promise<void>;
@@ -648,6 +685,12 @@ export interface MvpfyApi {
   composeStatus(workspacePath: string): Promise<ServiceState[]>;
   /** Container states plus whether anything is still being logged. */
   composeProgress(workspacePath: string): Promise<ComposeProgress>;
+  /**
+   * Docker Desktop settings that make a bind-mounted stack slow, as advice.
+   * Empty when there is nothing to say, which includes every platform whose
+   * settings mvpfy cannot read.
+   */
+  dockerAdvice(): Promise<string[]>;
   /** Live IDE-container state from docker (stored idePort can go stale). */
   ideStatus(workspacePath: string): Promise<{ running: boolean; port: number | null }>;
   cliLogin(runId: string, tool: string): Promise<void>;

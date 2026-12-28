@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  designFor,
   buildBootstrapPrompt,
   buildShipFeaturePrompt,
   isAmbientRun,
@@ -683,5 +684,101 @@ describe('setting up after a repository is added', () => {
   it('says none of it on a first setup', () => {
     const prompt = buildBootstrapPrompt(project([]));
     expect(prompt).not.toMatch(/REGENERATED|EXTEND what is here/);
+  });
+});
+
+describe('the watcher rule in the bootstrap prompt', () => {
+  const winProject = () =>
+    ({
+      id: 'p',
+      localPath: 'C:\\Users\\x\\.mvpfy\\shop',
+      basePort: 4100,
+      repos: [],
+    }) as unknown as Project;
+  const macProject = () =>
+    ({
+      id: 'p',
+      localPath: '/Users/x/.mvpfy/shop',
+      basePort: 4100,
+      repos: [],
+    }) as unknown as Project;
+
+  it('reaches the real prompt, placeholder and all', () => {
+    // The rule lives in a module and the prompt carries {watcherNote}, so a
+    // renamed key would leave the brace sitting in the text unreplaced and
+    // the agent with no rule at all — which no test of the module would see.
+    const prompt = buildBootstrapPrompt(macProject(), false, false);
+    expect(prompt).not.toContain('{watcherNote}');
+    expect(prompt).toMatch(/Do NOT turn on polling/);
+  });
+
+  it('tells a Windows host to poll and a Mac not to', () => {
+    expect(buildBootstrapPrompt(winProject(), false, true)).toMatch(/REQUIRES polling/);
+    expect(buildBootstrapPrompt(macProject(), false, false)).not.toMatch(/REQUIRES polling/);
+  });
+
+  it('leaves no other placeholder unfilled', () => {
+    // Cheap guard on the whole template: fillTemplate silently leaves an
+    // unknown key in place, so an unreplaced brace is how a prompt ships with
+    // instructions missing.
+    //
+    // `${VAR}` is exempt because it is not a placeholder at all — it is the
+    // compose file's own variable syntax, quoted in the prompt as something
+    // for the agent to write. The two only coexist because no template key is
+    // ever named the same as a variable the prompt mentions.
+    expect(buildBootstrapPrompt(macProject(), false, false)).not.toMatch(/(?<!\$)\{\w+\}/);
+  });
+});
+
+describe('what a story is told about the interface', () => {
+  async function blockFor(agent: 'claude' | 'codex', links: string[]) {
+    vi.stubGlobal('window', {
+      mvpfy: {
+        readRepoFiles: async (_repo: string, paths: string[]) =>
+          paths.map((relativePath) =>
+            relativePath === 'web/package.json'
+              ? { relativePath, exists: true, content: '{"dependencies":{"antd":"5.2.0"}}' }
+              : { relativePath, exists: false, content: null }
+          ),
+      },
+    });
+    try {
+      const project = {
+        id: 'p',
+        localPath: '/ws',
+        repos: [{ url: '', dir: '/ws/web' }],
+      } as unknown as Project;
+      return (await designFor(project, 'paging', { images: [], links }, agent)).block;
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it('names the component libraries even when the feature has no design', async () => {
+    const block = await blockFor('claude', []);
+    expect(block).toContain('Ant Design 5.2.0 — components (web/package.json)');
+    expect(block).not.toContain('This feature has a design');
+  });
+
+  it('asks Claude Code, and only Claude Code, to open a design made in Claude', async () => {
+    const link = 'https://claude.ai/design/p/0f3a';
+    expect(await blockFor('claude', [link])).toContain('Artifact tool');
+    const codex = await blockFor('codex', [link]);
+    expect(codex).not.toContain('Artifact tool');
+    expect(codex).toContain(link);
+    expect(codex).toContain('Ant Design');
+  });
+});
+
+describe('the ports a new stack may publish', () => {
+  it('names the project its own block and leaves no placeholder behind', () => {
+    const prompt = buildBootstrapPrompt(
+      { id: 'p', localPath: '/w/shop', repos: [], basePort: 4120 } as unknown as Project,
+      false,
+      false
+    );
+    expect(prompt).toContain('localhost:4120');
+    expect(prompt).toContain('4120–4129');
+    expect(prompt).not.toMatch(/\{portRangeEnd\}|\{basePort\}/);
   });
 });

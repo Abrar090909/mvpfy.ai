@@ -1,7 +1,8 @@
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { ComposeAction, ComposeProgress, ServiceState } from '../../shared/types';
-import { IS_WIN, shellQuote, spawnShellSync } from './shell';
+import { IS_WIN, shellQuote, spawnShellAsync, spawnShellSync } from './shell';
 
 /** Docker specifics: local-context pinning, daemon checks, command builders. */
 
@@ -15,43 +16,278 @@ export function localDockerContext(): string | null {
     encoding: 'utf8',
     timeout: 10_000,
   });
-  const names =
-    result.status === 0
-      ? result.stdout
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [];
-  cachedLocalDockerContext = names.includes('desktop-linux')
+  cachedLocalDockerContext = pickLocalContext(result.status === 0 ? result.stdout : '');
+  return cachedLocalDockerContext;
+}
+
+/**
+ * `docker compose` pointed at the file mvpfy generated: beside the code for a
+ * managed clone, inside `.mvpfy/` for a linked folder (whose root it must not
+ * litter), with the project directory kept at the repo root either way.
+ */
+import { composeBase } from '../../shared/compose';
+
+export { composeBase };
+
+/**
+ * Resolves the Docker context ahead of the first command that needs it, so
+ * localDockerContext's spawnSync never runs inside an IPC call: started at
+ * launch, off the main thread, beside the user environment.
+ */
+export async function primeLocalDockerContext(): Promise<void> {
+  if (cachedLocalDockerContext !== undefined) return;
+  const result = await spawnShellAsync('docker context ls --format "{{.Name}}"', {
+    timeout: 10_000,
+  });
+  if (cachedLocalDockerContext !== undefined) return;
+  cachedLocalDockerContext = pickLocalContext(result.status === 0 ? result.stdout : '');
+}
+
+function pickLocalContext(stdout: string): string | null {
+  const names = stdout
+    .split('\n')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  return names.includes('desktop-linux')
     ? 'desktop-linux'
     : names.includes('default')
       ? 'default'
       : null;
-  return cachedLocalDockerContext;
 }
 
 export function spawnEnv(): NodeJS.ProcessEnv {
   const ctx = localDockerContext();
-  return ctx ? { ...process.env, DOCKER_CONTEXT: ctx } : { ...process.env };
+  // BuildKit, explicitly, because the default depends on the engine's age and
+  // this one is old on plenty of laptops. It is worth asking for by name: it
+  // hashes the build context instead of shipping it whole, skips stages
+  // nothing depends on, builds independent stages at the same time, and is
+  // the only builder that honours `RUN --mount=type=cache`, which is what
+  // keeps a one-package change from reinstalling every dependency.
+  return {
+    ...process.env,
+    ...(ctx ? { DOCKER_CONTEXT: ctx } : {}),
+    DOCKER_BUILDKIT: '1',
+    COMPOSE_DOCKER_CLI_BUILD: '1',
+  };
+}
+
+/**
+ * What a build context must never carry.
+ *
+ * Without a .dockerignore, `docker build` tars the whole directory and sends
+ * it to the daemon before it reads the first line of the Dockerfile — and on
+ * a brownfield checkout almost all of that is the one thing the image is
+ * about to install for itself. Measured on mvpfy's own repository: 2.6 MB of
+ * tracked source under 406 MB of node_modules, so 157 times the payload for
+ * no effect on the image. mvpfy passes --build on every start, and on macOS
+ * that tar crosses the file-sharing boundary each time.
+ *
+ * Only directories a dev-mode image rebuilds from scratch anyway. Nothing
+ * here can change what lands in the image: the generated Dockerfile installs
+ * dependencies itself (the watcher rule requires the full tree in the image),
+ * and the source is bind-mounted over at run time regardless.
+ */
+const DOCKERIGNORE_LINES = [
+  '# Written by mvpfy because this build context had no .dockerignore.',
+  '# Everything here is reinstalled or rebuilt inside the image, so sending it',
+  '# only makes the build slower. Safe to edit; mvpfy will not rewrite it.',
+  '.git',
+  '.gitignore',
+  'node_modules',
+  '**/node_modules',
+  '.venv',
+  'venv',
+  '__pycache__',
+  '**/__pycache__',
+  '*.pyc',
+  '.mypy_cache',
+  '.pytest_cache',
+  '.gradle',
+  'vendor/bundle',
+  '.next',
+  '.nuxt',
+  '.svelte-kit',
+  '.turbo',
+  '.parcel-cache',
+  '.cache',
+  '*.log',
+  '.DS_Store',
+  // mvpfy's own scaffolding: the live .env in particular, which holds the
+  // local defaults and has no business baked into an image layer.
+  '.env',
+  '.mvpfy',
+  'mvpfy-*.md',
+  'mvpfy-*.json',
+];
+
+/**
+ * Give every build context a .dockerignore, but never replace one.
+ *
+ * Absent means the team never had one, so there is no behaviour to preserve —
+ * their own `docker build` was already shipping the whole checkout. Present
+ * means somebody made a decision, and a generated file is not better informed
+ * than they were.
+ *
+ * Returns the paths written, for the caller to report.
+ */
+export function ensureDockerignore(workspacePath: string): string[] {
+  const root = path.resolve(workspacePath);
+  const written: string[] = [];
+  // The root, plus one level down: mvpfy's layouts are a single repository at
+  // the workspace root, or one folder per repository inside it. A build
+  // context deeper than that belongs to a generated mock, which is small.
+  const candidates = [root];
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    // No such workspace, or no permission to list it. Nothing to write.
+    return written;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') {
+      continue;
+    }
+    candidates.push(path.join(root, entry.name));
+  }
+  for (const dir of candidates) {
+    const ignore = path.join(dir, '.dockerignore');
+    // Only where something is actually built, so this never litters a folder
+    // that is not a build context.
+    const builds = ['Dockerfile', 'Dockerfile.mvpfy'].some((name) =>
+      fs.existsSync(path.join(dir, name))
+    );
+    if (!builds || fs.existsSync(ignore)) continue;
+    try {
+      fs.writeFileSync(ignore, `${DOCKERIGNORE_LINES.join('\n')}\n`, 'utf8');
+      written.push(ignore);
+    } catch {
+      // A read-only checkout is not a reason to fail the start.
+    }
+  }
+  return written;
 }
 
 // If the local daemon is down, launch Docker Desktop and wait for it
 // (PMs won't know the whale needs to be running first). Only macOS can
 // reliably auto-start Docker Desktop; elsewhere we fail with a clear message.
+//
+// Parenthesised on Windows, and that is not style. cmd.exe gives `||` lower
+// precedence than `&&`, so `docker info || (…) && docker compose up` parses as
+// `docker info || ((…) && docker compose up)`: with Docker running, the
+// command every caller appends was skipped, silently, with exit code 0 —
+// starting the app, restarting it, the editor and seeding all did nothing.
 export const ENSURE_DAEMON = IS_WIN
-  ? 'docker info >NUL 2>&1 || (echo Docker is not running — start Docker Desktop and retry. && exit /b 1)'
+  ? '(docker info >NUL 2>&1 || (echo Docker is not running — start Docker Desktop and retry. && exit /b 1))'
   : process.platform === 'darwin'
     ? 'docker info >/dev/null 2>&1 || { echo "Docker is not running — starting Docker Desktop…"; ' +
       'open -a Docker >/dev/null 2>&1; ' +
       'for i in $(seq 1 45); do docker info >/dev/null 2>&1 && break; sleep 2; done; }'
     : 'docker info >/dev/null 2>&1 || { echo "Docker daemon is not running — start it (e.g. systemctl start docker) and retry."; exit 1; }';
 
+/**
+ * Docker Desktop's own settings, as they affect a bind-mount-heavy stack.
+ *
+ * mvpfy runs every app in development mode with the repository bind-mounted
+ * and a file watcher on it, so host file access is not a detail of the setup —
+ * it IS the setup. Docker Desktop's oldest file sharing (osxfs, then
+ * gRPC-FUSE) pays a syscall-per-operation round trip to the host; Apple's
+ * Virtualization framework with VirtioFS does not. Measured on one laptop
+ * with both switched off: 2000 small files took 5.27 s on a bind mount
+ * against 0.42 s on a volume inside the VM, and reading them back 6.09 s
+ * against 1.26 s. A dependency install, a bundler's first pass and a watcher's
+ * initial scan are all exactly that shape of work.
+ *
+ * Worth surfacing rather than fixing: these live in Docker Desktop's own
+ * preferences, and mvpfy has no business writing another application's
+ * settings file underneath the person using it.
+ *
+ * Pure, so the awkward part — a settings file whose shape changed across
+ * versions — is testable without a Docker install.
+ */
+export function fileSharingAdvice(settings: Record<string, unknown>): string[] {
+  const advice: string[] = [];
+  // Absent is not false: an old settings file simply has no such key, and
+  // claiming the fast path is off because a key is missing would be a guess.
+  // Only an explicit false is a finding.
+  const vz = settings.useVirtualizationFramework;
+  const virtiofs = settings.useVirtualizationFrameworkVirtioFS;
+  if (vz === false) {
+    advice.push(
+      "Docker Desktop is using the legacy virtual machine, not Apple's Virtualization " +
+        'framework. Settings → General → "Use Virtualization framework" turns it on, and is ' +
+        'the switch the next one depends on.'
+    );
+  }
+  if (virtiofs === false) {
+    advice.push(
+      'File sharing is not using VirtioFS, which is the slow part of running your code from ' +
+        'a bind mount. Settings → General → "VirtioFS" (it needs the Virtualization framework ' +
+        "above). Expect file-heavy work — installs, first page load, the watcher's first scan " +
+        '— to be several times faster.'
+    );
+  }
+  const memory = Number(settings.memoryMiB);
+  if (Number.isFinite(memory) && memory > 0 && memory < 6144) {
+    advice.push(
+      `Docker Desktop has ${Math.round(memory / 1024)} GB of memory. A product with a ` +
+        'database, a cache and two apps will swap inside the VM at that size; 8 GB is a ' +
+        'reasonable floor (Settings → Resources).'
+    );
+  }
+  return advice;
+}
+
+/**
+ * Read those settings off disk. Null when there is nothing to read — not
+ * installed, a different platform, a shape this does not recognise — which is
+ * different from "read it and found nothing wrong".
+ */
+export function dockerDesktopSettings(): Record<string, unknown> | null {
+  if (process.platform !== 'darwin') return null;
+  const home = process.env.HOME;
+  if (!home) return null;
+  const candidates = [
+    path.join(home, 'Library', 'Group Containers', 'group.com.docker', 'settings-store.json'),
+    path.join(home, 'Library', 'Group Containers', 'group.com.docker', 'settings.json'),
+  ];
+  for (const file of candidates) {
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+    } catch {
+      // The next candidate, or none.
+    }
+  }
+  return null;
+}
+
 export function ideContainerName(workspacePath: string): string {
+  const resolved = path.resolve(workspacePath);
   const base = path
-    .basename(workspacePath)
+    .basename(resolved)
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-');
-  return `mvpfy-ide-${base}`;
+  // The folder name alone collided: ~/a/app and ~/b/app were both
+  // mvpfy-ide-app, so starting one editor removed the other's, and the status
+  // check reported the wrong project's. A short hash of the full path keeps
+  // the readable name and makes it this folder's alone.
+  const hash = createHash('sha256').update(resolved).digest('hex').slice(0, 8);
+  return `mvpfy-ide-${base}-${hash}`;
+}
+
+/**
+ * The name earlier versions gave the editor's container. Cleared alongside the
+ * current one, so an editor started before the upgrade is not left running —
+ * holding its port, serving its folder — with nothing that knows its name.
+ */
+export function legacyIdeContainerName(workspacePath: string): string {
+  return `mvpfy-ide-${path
+    .basename(path.resolve(workspacePath))
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')}`;
 }
 
 /**
@@ -60,11 +296,13 @@ export function ideContainerName(workspacePath: string): string {
  * code-server may later bind the same port, which would embed the WRONG
  * project's editor if trusted).
  */
-export function ideStatus(workspacePath: string): { running: boolean; port: number | null } {
+export async function ideStatus(
+  workspacePath: string
+): Promise<{ running: boolean; port: number | null }> {
   const name = ideContainerName(workspacePath);
-  const result = spawnShellSync(
+  const result = await spawnShellAsync(
     `docker ps --filter ${shellQuote(`name=^${name}$`)} --format "{{.Ports}}"`,
-    { encoding: 'utf8', timeout: 10_000, env: spawnEnv() }
+    { timeout: 10_000, env: spawnEnv() }
   );
   if (result.status !== 0) return { running: false, port: null };
   const line = (result.stdout ?? '').trim().split('\n')[0] ?? '';
@@ -120,14 +358,14 @@ export function parseComposePs(stdout: string): ServiceState[] {
  * afterwards is the only way to tell an app that is still booting from one
  * that is never coming.
  */
-export function composeStatus(workspacePath: string, linked: boolean): ServiceState[] {
-  const base = linked
-    ? 'docker compose -f .mvpfy/docker-compose.mvpfy.yml --project-directory .'
-    : 'docker compose -f docker-compose.mvpfy.yml';
+export async function composeStatus(
+  workspacePath: string,
+  linked: boolean
+): Promise<ServiceState[]> {
+  const base = composeBase(linked);
   // cwd rather than chdir: the compose file path is relative, and changing the
   // main process's own directory would race every other command it runs.
-  const result = spawnShellSync(`${base} ps -a --format json`, {
-    encoding: 'utf8',
+  const result = await spawnShellAsync(`${base} ps -a --format json`, {
     timeout: 15_000,
     env: spawnEnv(),
     cwd: workspacePath,
@@ -175,28 +413,25 @@ export function parseInspectEnv(json: string): Record<string, string> {
  * different things about them: one is "we do not know", the other is "this
  * container has no variables at all".
  */
-export function runningEnv(
+export async function runningEnv(
   workspacePath: string,
   linked: boolean,
   service: string
-): Record<string, string> | null {
+): Promise<Record<string, string> | null> {
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/.test(service.trim())) return null;
-  const base = linked
-    ? 'docker compose -f .mvpfy/docker-compose.mvpfy.yml --project-directory .'
-    : 'docker compose -f docker-compose.mvpfy.yml';
+  const base = composeBase(linked);
   const opts = {
-    encoding: 'utf8' as const,
     timeout: 15_000,
     env: spawnEnv(),
     cwd: workspacePath,
   };
-  const ids = spawnShellSync(`${base} ps -q ${shellQuote(service.trim())}`, opts);
+  const ids = await spawnShellAsync(`${base} ps -q ${shellQuote(service.trim())}`, opts);
   if (ids.status !== 0) return null;
   // The first line: a service scaled past one is not something mvpfy
   // generates, and the first container is the honest answer for the rest.
   const id = (ids.stdout ?? '').trim().split('\n')[0]?.trim();
   if (!id) return null;
-  const inspected = spawnShellSync(
+  const inspected = await spawnShellAsync(
     `docker inspect --format ${shellQuote('{{json .Config.Env}}')} ${shellQuote(id)}`,
     opts
   );
@@ -216,17 +451,20 @@ export function runningEnv(
  *
  * Only the tail, so the cost does not grow with the log.
  */
-export function composeProgress(workspacePath: string, linked: boolean): ComposeProgress {
-  const services = composeStatus(workspacePath, linked);
-  const base = linked
-    ? 'docker compose -f .mvpfy/docker-compose.mvpfy.yml --project-directory .'
-    : 'docker compose -f docker-compose.mvpfy.yml';
-  const result = spawnShellSync(`${base} logs --tail 5 --no-color`, {
-    encoding: 'utf8',
-    timeout: 15_000,
-    env: spawnEnv(),
-    cwd: workspacePath,
-  });
+export async function composeProgress(
+  workspacePath: string,
+  linked: boolean
+): Promise<ComposeProgress> {
+  const base = composeBase(linked);
+  // Both at once: neither depends on the other, and this is polled.
+  const [services, result] = await Promise.all([
+    composeStatus(workspacePath, linked),
+    spawnShellAsync(`${base} logs --tail 5 --no-color`, {
+      timeout: 15_000,
+      env: spawnEnv(),
+      cwd: workspacePath,
+    }),
+  ]);
   const text = result.status === 0 ? (result.stdout ?? '') : '';
   // A hash rather than the text: this crosses IPC on every poll, and only
   // whether it changed is ever asked.
@@ -268,9 +506,7 @@ export function composeCommand(action: ComposeAction, linked = false): string {
   // Linked repos keep the compose file inside .mvpfy/; --project-directory
   // pins relative build contexts and volume paths to the workspace root so
   // the file's content works identically in both modes.
-  const base = linked
-    ? 'docker compose -f .mvpfy/docker-compose.mvpfy.yml --project-directory .'
-    : 'docker compose -f docker-compose.mvpfy.yml';
+  const base = composeBase(linked);
   // Follow-mode container logs: no daemon auto-start (fails fast when down).
   if (action === 'logs') {
     return `${base} logs -f --tail=200`;
@@ -356,9 +592,7 @@ export function restartServiceCommand(service: string, linked = false): string {
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/.test(service.trim())) {
     throw new Error('That is not a service name');
   }
-  const base = linked
-    ? 'docker compose -f .mvpfy/docker-compose.mvpfy.yml --project-directory .'
-    : 'docker compose -f docker-compose.mvpfy.yml';
+  const base = composeBase(linked);
   // --build as well as --force-recreate: a value the app reads at startup is
   // picked up by recreating, but one baked into the image at build time — a
   // frontend that inlines its API address, an ARG in the Dockerfile — is not,
@@ -372,17 +606,24 @@ export function restartServiceCommand(service: string, linked = false): string {
 
 export function ideCommand(workspacePath: string, action: 'up' | 'down', port?: number): string {
   const name = ideContainerName(workspacePath);
-  if (action === 'down') return `${ENSURE_DAEMON} && docker rm -f ${name}`;
+  const legacy = legacyIdeContainerName(workspacePath);
+  // Clear any container left from a previous run, ignoring "no such container",
+  // then carry on regardless of that outcome — `&` is cmd's unconditional
+  // separator, the counterpart of the shell's `;`.
+  const quietlyThenContinue = IS_WIN ? '>NUL 2>&1 &' : '>/dev/null 2>&1;';
+  if (action === 'down') {
+    return `${ENSURE_DAEMON} && docker rm -f ${legacy} ${quietlyThenContinue} docker rm -f ${name}`;
+  }
   if (!Number.isInteger(port) || (port as number) < 1024 || (port as number) > 65000) {
     throw new Error('A valid port is required to start the IDE');
   }
-  // Clear any container left from a previous run, ignoring "no such container",
-  // then start regardless of that outcome — `&` is cmd's unconditional
-  // separator, the counterpart of the shell's `;`.
-  const quietlyThenContinue = IS_WIN ? '>NUL 2>&1 &' : '>/dev/null 2>&1;';
+  // Published on loopback only. code-server runs with --auth none, so a plain
+  // `-p port:8080` (every interface) handed an unauthenticated editor and
+  // terminal over this repo to anyone on the same network.
   return (
-    `${ENSURE_DAEMON} && docker rm -f ${name} ${quietlyThenContinue} ` +
-    `docker run -d --name ${name} -p ${port}:8080 ` +
+    `${ENSURE_DAEMON} && docker rm -f ${legacy} ${quietlyThenContinue} ` +
+    `docker rm -f ${name} ${quietlyThenContinue} ` +
+    `docker run -d --name ${name} -p 127.0.0.1:${port}:8080 ` +
     `-v ${shellQuote(workspacePath)}:/home/coder/project ` +
     `codercom/code-server:latest --auth none --bind-addr 0.0.0.0:8080 /home/coder/project`
   );

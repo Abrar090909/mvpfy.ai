@@ -1,17 +1,22 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
+  ENSURE_DAEMON,
   composeCommand,
+  ensureDockerignore,
+  fileSharingAdvice,
   ideCommand,
   ideContainerName,
+  legacyIdeContainerName,
   parseComposePs,
   parseInspectEnv,
   restartServiceCommand,
   seedCommandFor,
+  spawnEnv,
 } from './docker';
-import { IS_WIN } from './shell';
+import { IS_WIN, spawnShellSync } from './shell';
 
 describe('composeCommand', () => {
   it('clears orphans on both halves, so a renamed service cannot hold its port', () => {
@@ -34,7 +39,7 @@ describe('composeCommand', () => {
 
   it('checks the daemon first for anything that starts or stops containers', () => {
     for (const action of ['up', 'down', 'restart'] as const) {
-      expect(composeCommand(action).startsWith('docker info'), action).toBe(true);
+      expect(composeCommand(action).startsWith(ENSURE_DAEMON), action).toBe(true);
     }
   });
 
@@ -61,13 +66,35 @@ describe('ideCommand', () => {
     expect(command).toContain('docker run -d --name');
   });
 
+  it('publishes the unauthenticated editor on loopback only', () => {
+    const command = ideCommand('/Users/pm/code/shop', 'up', 8443);
+    expect(command).toContain('-p 127.0.0.1:8443:8080');
+    expect(command).not.toMatch(/-p 8443:8080/);
+  });
+
   it('refuses a port outside the safe range rather than building a bad command', () => {
     expect(() => ideCommand('/Users/pm/code/shop', 'up', 80)).toThrow(/valid port/);
     expect(() => ideCommand('/Users/pm/code/shop', 'up')).toThrow(/valid port/);
   });
 
   it('names the container from the workspace, safely', () => {
-    expect(ideContainerName('/Users/pm/code/My App!')).toBe('mvpfy-ide-my-app-');
+    expect(ideContainerName('/Users/pm/code/My App!')).toMatch(/^mvpfy-ide-my-app--[0-9a-f]{8}$/);
+  });
+
+  it('gives two folders with the same name different containers', () => {
+    // Both used to be mvpfy-ide-app: starting one editor removed the other's.
+    expect(ideContainerName('/Users/pm/a/app')).not.toBe(ideContainerName('/Users/pm/b/app'));
+    expect(ideContainerName('/Users/pm/a/app')).toBe(ideContainerName('/Users/pm/a/app'));
+  });
+
+  it('clears an editor started under the old name, so an upgrade orphans nothing', () => {
+    for (const command of [
+      ideCommand('/Users/pm/a/app', 'up', 8443),
+      ideCommand('/Users/pm/a/app', 'down'),
+    ]) {
+      expect(command).toContain(`docker rm -f ${legacyIdeContainerName('/Users/pm/a/app')}`);
+    }
+    expect(legacyIdeContainerName('/Users/pm/a/app')).toBe('mvpfy-ide-app');
   });
 });
 
@@ -211,7 +238,7 @@ describe('composeCommand rebuild', () => {
   });
 
   it('checks the daemon first, like every other action that touches containers', () => {
-    expect(composeCommand('rebuild').startsWith('docker info')).toBe(true);
+    expect(composeCommand('rebuild').startsWith(ENSURE_DAEMON)).toBe(true);
   });
 });
 
@@ -248,7 +275,7 @@ describe('restartServiceCommand', () => {
   });
 
   it('checks the daemon first, like every other action that touches containers', () => {
-    expect(restartServiceCommand('backend').startsWith('docker info')).toBe(true);
+    expect(restartServiceCommand('backend').startsWith(ENSURE_DAEMON)).toBe(true);
   });
 
   it('finds the compose file where a linked project keeps it', () => {
@@ -297,5 +324,147 @@ describe('parseInspectEnv', () => {
     expect(parseInspectEnv('{"API_URL":"x"}')).toEqual({});
     // A row with no name is not a variable.
     expect(parseInspectEnv('["=orphan","OK=1"]')).toEqual({ OK: '1' });
+  });
+});
+
+describe('the Docker daemon guard, run by the real shell', () => {
+  // `docker info` stood in for by commands that succeed or fail, so this runs
+  // anywhere: what is under test is how the guard chains with what follows.
+  const guard = (daemonUp: boolean) =>
+    ENSURE_DAEMON.replace(
+      'docker info',
+      daemonUp ? 'git --version' : IS_WIN ? 'cmd /c exit 1' : 'false'
+    );
+
+  it('runs the command after it when Docker is up', () => {
+    // On Windows this printed nothing and exited 0: the start, restart, editor
+    // and seed commands every caller appends were skipped.
+    const res = spawnShellSync(`${guard(true)} && echo COMMAND-RAN`, {
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+    expect(res.stdout).toContain('COMMAND-RAN');
+  });
+
+  it.runIf(process.platform !== 'darwin')('stops, and says why, when Docker is down', () => {
+    // (macOS starts Docker Desktop and waits for it instead.)
+    const res = spawnShellSync(`${guard(false)} && echo COMMAND-RAN`, {
+      encoding: 'utf8',
+      timeout: 30_000,
+    });
+    expect(res.stdout).not.toContain('COMMAND-RAN');
+    expect(res.stdout).toMatch(/not running/);
+    expect(res.status).not.toBe(0);
+  });
+});
+
+describe('ensureDockerignore', () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mvpfy-dockerignore-'));
+  });
+  afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  const read = (...p: string[]) => fs.readFileSync(path.join(dir, ...p), 'utf8');
+
+  it('keeps the dependency tree out of a build context that had no .dockerignore', () => {
+    // The whole point: a brownfield checkout is a few megabytes of source
+    // under several hundred of node_modules, and all of it was being tarred
+    // and shipped to the daemon on every start.
+    fs.writeFileSync(path.join(dir, 'Dockerfile'), 'FROM node:20\n');
+    const written = ensureDockerignore(dir);
+    expect(written).toEqual([path.join(dir, '.dockerignore')]);
+    const text = read('.dockerignore');
+    expect(text).toContain('node_modules');
+    expect(text).toContain('**/node_modules');
+    expect(text).toContain('.git');
+  });
+
+  it('never replaces one somebody already wrote', () => {
+    // Present means a decision was made, and a generated file is not better
+    // informed than whoever made it.
+    fs.writeFileSync(path.join(dir, 'Dockerfile'), 'FROM node:20\n');
+    fs.writeFileSync(path.join(dir, '.dockerignore'), 'only-this\n');
+    expect(ensureDockerignore(dir)).toEqual([]);
+    expect(read('.dockerignore')).toBe('only-this\n');
+  });
+
+  it('writes nothing where nothing is built, so it cannot litter', () => {
+    fs.writeFileSync(path.join(dir, 'README.md'), '# not a build context\n');
+    expect(ensureDockerignore(dir)).toEqual([]);
+    expect(fs.existsSync(path.join(dir, '.dockerignore'))).toBe(false);
+  });
+
+  it('covers each repository of a multi-repository workspace', () => {
+    // A project can grow a repository after it was created, and each one is
+    // its own build context with its own dependency tree.
+    for (const repo of ['frontend', 'backend']) {
+      fs.mkdirSync(path.join(dir, repo));
+      fs.writeFileSync(path.join(dir, repo, 'Dockerfile'), 'FROM node:20\n');
+    }
+    const written = ensureDockerignore(dir);
+    expect(written).toHaveLength(2);
+    expect(read('frontend', '.dockerignore')).toContain('node_modules');
+    expect(read('backend', '.dockerignore')).toContain('node_modules');
+  });
+
+  it('keeps the live env file out of an image layer', () => {
+    fs.writeFileSync(path.join(dir, 'Dockerfile'), 'FROM node:20\n');
+    ensureDockerignore(dir);
+    expect(read('.dockerignore').split('\n')).toContain('.env');
+  });
+
+  it('survives a workspace that is not there', () => {
+    expect(ensureDockerignore(path.join(dir, 'nope'))).toEqual([]);
+  });
+});
+
+describe('spawnEnv', () => {
+  it('asks for BuildKit by name, rather than depending on the engine default', () => {
+    // It is the only builder that honours RUN --mount=type=cache, and the
+    // default varies with the engine's age.
+    const env = spawnEnv();
+    expect(env.DOCKER_BUILDKIT).toBe('1');
+    expect(env.COMPOSE_DOCKER_CLI_BUILD).toBe('1');
+  });
+});
+
+describe('fileSharingAdvice', () => {
+  it('names both switches when Docker Desktop is on the legacy VM', () => {
+    const advice = fileSharingAdvice({
+      useVirtualizationFramework: false,
+      useVirtualizationFrameworkVirtioFS: false,
+    });
+    expect(advice).toHaveLength(2);
+    expect(advice.join(' ')).toContain('Virtualization framework');
+    expect(advice.join(' ')).toContain('VirtioFS');
+  });
+
+  it('says nothing when the fast path is already on', () => {
+    expect(
+      fileSharingAdvice({
+        useVirtualizationFramework: true,
+        useVirtualizationFrameworkVirtioFS: true,
+        memoryMiB: 8192,
+      })
+    ).toEqual([]);
+  });
+
+  it('treats a missing key as unknown rather than off', () => {
+    // Settings files changed shape across versions, and reporting a problem
+    // because a key is absent is a guess dressed as a finding.
+    expect(fileSharingAdvice({})).toEqual([]);
+    expect(fileSharingAdvice({ memoryMiB: 8192 })).toEqual([]);
+  });
+
+  it('flags a VM too small for a database and two apps', () => {
+    const advice = fileSharingAdvice({ memoryMiB: 4096 });
+    expect(advice).toHaveLength(1);
+    expect(advice[0]).toContain('4 GB');
+  });
+
+  it('does not flag memory it cannot read', () => {
+    expect(fileSharingAdvice({ memoryMiB: 'unknown' })).toEqual([]);
+    expect(fileSharingAdvice({ memoryMiB: 0 })).toEqual([]);
   });
 });

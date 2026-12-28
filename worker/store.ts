@@ -1,3 +1,5 @@
+import type { BuildPlan } from './buildPlan';
+import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Execution, ExecutionState, RepositoryOutcome } from '../shared/runner/contract';
@@ -27,6 +29,17 @@ export interface RepositoryCheckpoint {
   /** The pull request, recorded the moment it exists. */
   pullRequestUrl: string | null;
   /**
+   * An earlier build's pull request for the same item that was still open
+   * when this one started: the branch starts from its head, so the work it
+   * holds is kept, and it is closed once this build's pull request is open.
+   * Null when there was none; absent until looked for.
+   */
+  continues?: { url: string; number: number; branch: string; commit: string; closed?: boolean } | null;
+  /** This build's commits are on the continued pull request's branch too. */
+  pushedToContinued?: boolean;
+  /** The continued pull request's description was brought up to this build. */
+  refreshed?: boolean;
+  /**
    * Everything that ran here, pass or fail, with the reason a check could
    * not run. Richer than what Feature1 accepts — it only takes passing
    * commands — and it is what the pull request body is written from.
@@ -38,6 +51,19 @@ export interface RepositoryCheckpoint {
     exitCode: number | null;
     reason?: string;
   }>;
+  /**
+   * What the repository's eval commands printed on the finished build, and
+   * the commit they ran on, for reporting the score to Feature1 (evals.ts).
+   */
+  evals?: Array<{
+    name: string;
+    output: string;
+    commit: string;
+    /** The agent-spec version of Feature1's cases it ran, when it ran them. */
+    specVersion?: number;
+  }>;
+  /** Files not committed because they look like credentials. */
+  withheld?: string[];
   outcome: RepositoryOutcome | null;
   /** Accepted by Feature1, so a resumed attempt does not re-send it. */
   reported: boolean;
@@ -58,6 +84,12 @@ export interface ExecutionCheckpoint {
   updatedAt: string;
   /** Last thing said to Feature1, so a resume does not repeat it. */
   lastMessage?: string;
+  /** Other places the agent found with the same cause as the bug, not fixed here. */
+  sameCause?: string[];
+  /** The agent's notes for the pull request description (prNotes.ts), latest wins. */
+  prNotes?: string;
+  /** How the stories are grouped and ordered (buildPlan.ts), made once per execution. */
+  plan?: BuildPlan;
 }
 
 export function freshCheckpoint(execution: Execution, now = new Date()): ExecutionCheckpoint {
@@ -106,8 +138,13 @@ export class ExecutionStore {
   save(checkpoint: ExecutionCheckpoint, now = new Date()): void {
     const file = this.fileFor(checkpoint);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const next = { ...checkpoint, updatedAt: now.toISOString() };
-    const temp = `${file}.${process.pid}.tmp`;
+    // Credentials are issued per claim and are not the checkpoint's to keep:
+    // a file on a shared volume outlives the hour a token was meant to last,
+    // and a resumed execution is handed fresh ones with its new lease.
+    const execution: Execution = { ...checkpoint.execution };
+    delete execution.credentials;
+    const next = { ...checkpoint, execution, updatedAt: now.toISOString() };
+    const temp = `${file}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     fs.writeFileSync(temp, JSON.stringify(next, null, 2), 'utf8');
     fs.renameSync(temp, file);
   }

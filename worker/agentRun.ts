@@ -1,7 +1,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { claudeCommandFor, codexCommandFor, posixShell } from '../shared/agentCommands';
+import { AgentMcpServer, claudeMcpConfig, codexMcpOverride } from '../shared/agentMcp';
+import { AgentUsage, usageFromOutput, usageLine } from '../shared/agentUsage';
+import { agentEnv } from './childEnv';
 import { CommandRunner, CommandResult } from './exec';
+import { RunSession } from '../shared/types';
 
 /**
  * Running the coding agent, once, for one unit of work.
@@ -23,6 +27,13 @@ export interface AgentOutcome {
   questions: string[];
   /** Redacted tail, kept on the worker for the operator. Never reported. */
   tail: string;
+  /**
+   * What the agent printed, whole up to a limit: its events, for reading what
+   * it said back (shared/chat.ts). Only a conversation reads it.
+   */
+  output?: string;
+  /** Tokens the run spent, as the agent reported them; absent when it did not. */
+  usage?: AgentUsage;
 }
 
 export interface AgentRunner {
@@ -33,8 +44,17 @@ export interface AgentRunner {
     cwd: string;
     agentDir: string;
     questionsFile: string;
+    /**
+     * Feature1's MCP server, registered for this run only. Read-only by the
+     * token's own scope: the worker hands it over, it does not police it.
+     */
+    mcp?: AgentMcpServer;
+    /** Continue (resume) or open (not resume) a named conversation. */
+    session?: RunSession;
     signal?: AbortSignal;
     timeoutMs?: number;
+    /** What this run was for, as the run's token table names it ('FEA-US-1 · build'). */
+    step?: string;
   }): Promise<AgentOutcome>;
 }
 
@@ -56,7 +76,11 @@ export function parseQuestions(text: string): string[] {
 export class CliAgentRunner implements AgentRunner {
   constructor(
     private readonly runner: CommandRunner,
-    private readonly env: NodeJS.ProcessEnv = process.env
+    private readonly env: NodeJS.ProcessEnv = agentEnv(),
+    /** Where the run's USAGE line goes: the worker's output, which the cloud reads. */
+    private readonly report: (line: string) => void = (line) => {
+      process.stdout.write(`${line}\n`);
+    }
   ) {}
 
   async run(input: Parameters<AgentRunner['run']>[0]): Promise<AgentOutcome> {
@@ -68,22 +92,44 @@ export class CliAgentRunner implements AgentRunner {
     fs.rmSync(input.questionsFile, { force: true });
 
     const opts = { repoPath: input.cwd, promptFile };
-    const req = { ...(input.model ? { model: input.model } : {}) };
-    const command =
-      input.kind === 'claude'
-        ? claudeCommandFor(req, opts, posixShell)
-        : codexCommandFor(req, opts, posixShell);
+    const req = {
+      ...(input.model ? { model: input.model } : {}),
+      ...(input.session ? { session: input.session } : {}),
+    };
+    // Per run, and gone after it: nothing is written into the checkout or
+    // into the agent's own home, so one execution's access cannot be found
+    // by the next.
+    const scratch = [promptFile];
+    let env = this.env;
+    let command: string;
+    if (input.kind === 'claude') {
+      let mcpConfig: string | undefined;
+      if (input.mcp) {
+        mcpConfig = path.join(input.agentDir, `mcp-${Date.now()}.json`);
+        fs.writeFileSync(mcpConfig, claudeMcpConfig(input.mcp), { mode: 0o600 });
+        scratch.push(mcpConfig);
+      }
+      command = claudeCommandFor(req, { ...opts, ...(mcpConfig ? { mcpConfig } : {}) }, posixShell);
+    } else {
+      const override = input.mcp ? codexMcpOverride(input.mcp, posixShell.quote) : undefined;
+      if (override) env = { ...env, ...override.env };
+      command = codexCommandFor(
+        req,
+        { ...opts, ...(override ? { mcpFlag: override.flag } : {}) },
+        posixShell
+      );
+    }
 
     let res: CommandResult;
     try {
       res = await this.runner.run(command, {
         cwd: input.cwd,
-        env: this.env,
+        env,
         ...(input.signal ? { signal: input.signal } : {}),
         timeoutMs: input.timeoutMs ?? 2 * 60 * 60_000,
       });
     } finally {
-      fs.rmSync(promptFile, { force: true });
+      for (const file of scratch) fs.rmSync(file, { force: true });
     }
 
     let questions: string[] = [];
@@ -92,12 +138,22 @@ export class CliAgentRunner implements AgentRunner {
     } catch {
       // No questions file is the ordinary case.
     }
+    const usage = usageFromOutput(input.kind, res.stdout);
+    if (usage) {
+      try {
+        this.report(usageLine(input.step ?? 'agent', input.kind, input.model, usage));
+      } catch {
+        // Counting never stops a build.
+      }
+    }
     return {
+      ...(usage ? { usage } : {}),
       code: res.code,
       cancelled: res.cancelled,
       timedOut: res.timedOut,
       questions,
       tail: (res.stderr || res.stdout).slice(-4000),
+      output: res.stdout.slice(-2_000_000),
     };
   }
 }

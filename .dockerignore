@@ -1,0 +1,24 @@
+# Only package.json, package-lock.json, tsconfig.worker.json, shared/,
+# worker/ and the one prompt `prepare` reads are used by Dockerfile.worker.
+# Everything else stays out of the build
+# context — notably .git and any local node_modules or build output.
+.git
+node_modules
+dist
+dist-electron
+dist-worker
+release
+build
+assets
+docs
+src
+!src/prompts/bootstrap-runtime.txt
+!src/prompts/app-chat-hosted.txt
+electron
+packaging
+scripts
+.design-sync
+.github
+*.log
+.env
+.env.*

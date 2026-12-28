@@ -3,9 +3,11 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { Execution, ExecutionRepository } from '../shared/runner/contract';
 import { AgentOutcome, AgentRunner } from './agentRun';
+import { ExecutionCredentialSession } from './credentials';
 import { ExecutionEngine } from './engine';
+import type { EvalCasesSource } from './evals';
 import { FakeFeature1 } from './fakeFeature1';
-import { Git } from './git';
+import { Git, GitError } from './git';
 import { Layout } from './layout';
 import { PullRequests, PullRequestTarget } from './prs';
 import { PullRequestRecord } from './prs';
@@ -29,6 +31,8 @@ const SHA = (seed: string): string => seed.repeat(40).slice(0, 40);
 export class FakeGit {
   /** repositoryId → what the agent left uncommitted in it. */
   changes = new Map<string, string[]>();
+  /** Untracked files withheld for looking like credentials. */
+  secrets = new Map<string, string[]>();
   /** repositoryId → HEAD, when the branch has moved off the base commit. */
   heads = new Map<string, string>();
   /** Repositories where committing will not work. */
@@ -39,7 +43,12 @@ export class FakeGit {
   pushes: Array<{ dir: string; branch: string; base: string }> = [];
   failPush = new Set<string>();
   private commitCounter = 0;
-  readonly base = SHA('a');
+  /** The base branch tip; a test moves it to model the base moving on. */
+  base = SHA('a');
+  /** repositoryId → the commit its branch was cut from. */
+  cutFrom = new Map<string, string>();
+  /** The start point each prepareWorktree was handed, in order. */
+  startPoints: Array<string | undefined> = [];
 
   constructor(private readonly layout: Layout) {}
 
@@ -51,12 +60,22 @@ export class FakeGit {
   async prepareWorktree(
     tenantId: string,
     executionId: string,
-    repo: ExecutionRepository
+    repo: ExecutionRepository,
+    startPoint?: string
   ): Promise<string> {
     if (this.unclonable.has(repo.id)) throw new Error(`could not read from remote ${repo.name}`);
+    this.startPoints.push(startPoint);
+    this.cutFrom.set(repo.id, startPoint ?? this.base);
     const dir = this.layout.worktreeDir(tenantId, executionId, repo.id);
     fs.mkdirSync(dir, { recursive: true });
     return dir;
+  }
+
+  /** Checkouts removed after a hand-over, as `executionId/repositoryId`. */
+  removed: string[] = [];
+
+  async removeWorktree(_tenantId: string, executionId: string, repositoryId: string) {
+    this.removed.push(`${executionId}/${repositoryId}`);
   }
 
   private idOf(dir: string): string {
@@ -69,7 +88,13 @@ export class FakeGit {
 
   async commit(dir: string, _message: string, paths: string[]): Promise<string | null> {
     const id = this.idOf(dir);
-    if (this.failCommit.has(id)) throw new Error('nothing to commit, working tree clean');
+    if (this.failCommit.has(id)) {
+      throw new GitError('git add failed', {
+        command: 'git add -- src/a.ts',
+        code: 128,
+        message: "fatal: Unable to create '/w/.git/index.lock': File exists.",
+      });
+    }
     if (paths.length === 0) return null;
     if (!this.leavesDirt.has(id)) this.changes.set(id, []);
     const sha = SHA(String(++this.commitCounter % 10));
@@ -80,6 +105,11 @@ export class FakeGit {
   /** The branch tip: the base until something commits, whoever commits it. */
   async headCommit(dir: string): Promise<string> {
     return this.heads.get(this.idOf(dir)) ?? this.base;
+  }
+
+  async uncommitted(dir: string): Promise<{ paths: string[]; withheld: string[] }> {
+    const id = this.idOf(dir);
+    return { paths: this.changes.get(id) ?? [], withheld: this.secrets.get(id) ?? [] };
   }
 
   async hasUncommittedChanges(dir: string): Promise<boolean> {
@@ -101,8 +131,73 @@ export class FakeGit {
     this.pushes.push({ dir, branch, base });
   }
 
+  /** Branches whose non-forced push is refused, as when somebody pushed to them meanwhile. */
+  failPushHead = new Set<string>();
+  headPushes: Array<{ dir: string; branch: string }> = [];
+
+  async pushHead(dir: string, branch: string, _base: string): Promise<void> {
+    if (this.failPushHead.has(branch)) throw new Error('rejected: non-fast-forward');
+    this.headPushes.push({ dir, branch });
+  }
+
   async originUrl(dir: string): Promise<string> {
     return `https://github.com/acme/${this.idOf(dir).slice(0, 8)}.git`;
+  }
+
+  /** Where the base branch is by the time the build hands over; unset when it has not moved. */
+  latestBase?: string;
+  /** Repositories whose catch-up merge stops on conflicts, and in which files. */
+  conflictsIn = new Map<string, string[]>();
+  /** Repositories where the conflicts are still there after the agent. */
+  unresolvedIn = new Set<string>();
+  /** What the catch-up merge brought in, as changedBetween reports it. */
+  mergedFiles: string[] = [];
+  catchUps: string[] = [];
+  aborted: string[] = [];
+  /** Called when a catch-up merge lands, for a test to change what the checks then say. */
+  onMerge?: () => void;
+  resets: Array<{ id: string; ref: string }> = [];
+
+  async resetTo(dir: string, ref: string): Promise<void> {
+    const id = this.idOf(dir);
+    this.resets.push({ id, ref });
+    if (ref === this.base) this.heads.delete(id);
+    else this.heads.set(id, ref);
+  }
+
+  async catchUp(_tenantId: string, _repo: ExecutionRepository, dir: string) {
+    const id = this.idOf(dir);
+    this.catchUps.push(id);
+    if (!this.latestBase) {
+      return { base: this.cutFrom.get(id) ?? this.base, outcome: 'up_to_date' as const, conflicts: [] };
+    }
+    const base = this.latestBase;
+    const conflicts = this.conflictsIn.get(id);
+    if (conflicts) return { base, outcome: 'conflicts' as const, conflicts };
+    this.heads.set(id, SHA('d'));
+    this.onMerge?.();
+    return { base, outcome: 'merged' as const, conflicts: [] };
+  }
+
+  async concludeMerge(dir: string, conflicts: string[]) {
+    const id = this.idOf(dir);
+    if (this.unresolvedIn.has(id)) {
+      this.aborted.push(id);
+      return { ok: false as const, unresolved: conflicts };
+    }
+    this.heads.set(id, SHA('d'));
+    return { ok: true as const, head: SHA('d') };
+  }
+
+  async changedBetween(): Promise<string[]> {
+    return this.mergedFiles;
+  }
+
+  /** Remote branches and the commit each is on, as a test sets them. */
+  remoteBranches = new Map<string, string>();
+
+  async remoteBranchCommit(_tenantId: string, _repo: ExecutionRepository, branch: string) {
+    return this.remoteBranches.get(branch) ?? null;
   }
 }
 
@@ -110,7 +205,37 @@ export class FakePullRequests {
   open = new Map<string, PullRequestRecord>();
   creates: string[] = [];
   failCreateFor = new Set<string>();
+  /** Earlier builds' open pull requests, by `owner/name#CODE`. */
+  earlier = new Map<string, { url: string; number: number; headBranch: string }>();
+  closed: Array<{ number: number; comment: string }> = [];
+  /** The body each new pull request was opened with, in order. */
+  bodies: string[] = [];
   private number = 100;
+
+  async openForItem(_cwd: string, owner: string, name: string, code: string) {
+    return this.earlier.get(`${owner}/${name}#${code}`) ?? null;
+  }
+
+  /** Description refreshes and comments on pull requests that were already open. */
+  refreshes: Array<{ number: number; managed: string }> = [];
+  comments: Array<{ number: number; body: string }> = [];
+  failRefresh = false;
+
+  async refreshBody(_target: unknown, number: number, managed: string) {
+    if (this.failRefresh) return false;
+    this.refreshes.push({ number, managed });
+    return true;
+  }
+
+  async comment(_target: unknown, number: number, body: string) {
+    this.comments.push({ number, body });
+    return true;
+  }
+
+  async close(_cwd: string, _owner: string, _name: string, number: number, comment: string) {
+    this.closed.push({ number, comment });
+    return true;
+  }
 
   private key(t: { owner: string; name: string; headBranch: string }): string {
     return `${t.owner}/${t.name}#${t.headBranch}`;
@@ -128,6 +253,7 @@ export class FakePullRequests {
       throw new Error(`Could not open a pull request for ${target.owner}/${target.name}`);
     }
     this.creates.push(key);
+    this.bodies.push(target.body);
     const record: PullRequestRecord = {
       url: `https://github.com/${target.owner}/${target.name}/pull/${++this.number}`,
       number: this.number,
@@ -143,13 +269,22 @@ export class FakePullRequests {
 }
 
 export class FakeAgent implements AgentRunner {
-  runs: Array<{ prompt: string; cwd: string }> = [];
+  runs: Array<{ prompt: string; cwd: string; mcp?: { url: string; token: string } }> = [];
   outcomes: Array<Partial<AgentOutcome>> = [{}];
   onRun?: (index: number) => void;
 
-  async run(input: { prompt: string; cwd: string; signal?: AbortSignal }): Promise<AgentOutcome> {
+  async run(input: {
+    prompt: string;
+    cwd: string;
+    mcp?: { url: string; token: string };
+    signal?: AbortSignal;
+  }): Promise<AgentOutcome> {
     const index = this.runs.length;
-    this.runs.push({ prompt: input.prompt, cwd: input.cwd });
+    this.runs.push({
+      prompt: input.prompt,
+      cwd: input.cwd,
+      ...(input.mcp ? { mcp: input.mcp } : {}),
+    });
     this.onRun?.(index);
     const chosen = this.outcomes[Math.min(index, this.outcomes.length - 1)] ?? {};
     return {
@@ -167,11 +302,15 @@ export interface Harness {
   root: string;
   layout: Layout;
   store: ExecutionStore;
+  redactor: Redactor;
   transport: FakeFeature1;
   git: FakeGit;
   prs: FakePullRequests;
+  /** What the engine wrote to its run log. */
+  logs: string[];
   agent: FakeAgent;
   runner: ScriptedRunner;
+  credentials: ExecutionCredentialSession;
   engine: ExecutionEngine;
   checkpoint: (execution: Execution) => ReturnType<typeof freshCheckpoint>;
   prBelongsElsewhereOnFirstPr: () => void;
@@ -183,22 +322,35 @@ export interface Harness {
   cleanup: () => void;
 }
 
-export function makeHarness(opts: { nowIso?: string } = {}): Harness {
+export function makeHarness(
+  opts: {
+    nowIso?: string;
+    unitAttempts?: number;
+    leaseMs?: number;
+    planned?: boolean;
+    evalCases?: EvalCasesSource;
+  } = {}
+): Harness {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mvpfy-harness-'));
   let clock = Date.parse(opts.nowIso ?? '2026-10-22T11:00:00.000Z');
   const now = () => clock;
 
   const layout = new Layout(root);
   const store = new ExecutionStore(layout);
-  const transport = new FakeFeature1({ now });
+  const transport = new FakeFeature1({
+    now,
+    ...(opts.leaseMs === undefined ? {} : { leaseMs: opts.leaseMs }),
+  });
   const git = new FakeGit(layout);
   const prs = new FakePullRequests();
+  const logs: string[] = [];
   const agent = new FakeAgent();
   const redactor = new Redactor();
   // Every discovered or named check passes unless a test says otherwise:
   // Feature1 refuses a result that is not green, so a passing check is the
   // ordinary case the fixtures have to produce.
   const runner = new ScriptedRunner();
+  const credentials = new ExecutionCredentialSession();
 
   const engine = new ExecutionEngine({
     transport,
@@ -210,8 +362,15 @@ export function makeHarness(opts: { nowIso?: string } = {}): Harness {
     agent,
     redactor,
     agentKind: 'claude',
+    ...(opts.unitAttempts === undefined ? {} : { unitAttempts: opts.unitAttempts }),
+    ...(opts.planned ? { planned: true } : {}),
+    ...(opts.evalCases ? { evalCases: opts.evalCases } : {}),
+    credentials,
     now: () => new Date(clock),
     sleep: async () => {},
+    log: (line: string) => {
+      logs.push(line);
+    },
   });
 
   return {
@@ -221,8 +380,11 @@ export function makeHarness(opts: { nowIso?: string } = {}): Harness {
     transport,
     git,
     prs,
+    logs,
     agent,
     runner,
+    redactor,
+    credentials,
     engine,
     now,
     setNow: (iso: string) => {
