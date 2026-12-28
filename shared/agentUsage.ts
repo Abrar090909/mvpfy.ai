@@ -60,7 +60,8 @@ export function usageFromOutput(kind: 'claude' | 'codex', stdout: string): Agent
       total.cacheRead += count(usage.cache_read_input_tokens);
       total.cacheWrite += count(usage.cache_creation_input_tokens);
       total.output += count(usage.output_tokens);
-      const models = e.modelUsage && typeof e.modelUsage === 'object' ? Object.keys(e.modelUsage) : [];
+      const models =
+        e.modelUsage && typeof e.modelUsage === 'object' ? Object.keys(e.modelUsage) : [];
       if (models[0] && !total.model) total.model = models.join(', ').slice(0, 80);
       seen = true;
     } else {
@@ -76,7 +77,12 @@ export function usageFromOutput(kind: 'claude' | 'codex', stdout: string): Agent
 }
 
 /** One USAGE line for the worker's output, which the cloud adds to the run. */
-export function usageLine(step: string, agent: string, model: string | undefined, usage: AgentUsage): string {
+export function usageLine(
+  step: string,
+  agent: string,
+  model: string | undefined,
+  usage: AgentUsage
+): string {
   return `USAGE ${JSON.stringify({
     step: step.slice(0, 120),
     agent,

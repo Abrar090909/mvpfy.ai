@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MANAGED_END, MANAGED_START, managedSection, mergeManagedBody, pullRequestBody } from './prs';
+import {
+  MANAGED_END,
+  MANAGED_START,
+  managedSection,
+  mergeManagedBody,
+  pullRequestBody,
+} from './prs';
 
 const summary = (n: number) =>
   pullRequestBody({

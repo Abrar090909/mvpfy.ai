@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkOutWorkspace, repositoryFolders, workspaceDir } from './workspaceCheckout';
 
@@ -13,8 +14,10 @@ const otherApi = repo('cccccccc', 'api');
 
 describe("a product's repositories, side by side", () => {
   it('keeps a single repository as the root, as before', () => {
-    expect(workspaceDir('/w/previews/p1', [api])).toBe(`/w/previews/p1/${api.id}`);
-    expect(workspaceDir('/w/previews/p1', [api, web])).toBe('/w/previews/p1/workspace');
+    expect(workspaceDir('/w/previews/p1', [api])).toBe(path.join('/w/previews/p1', api.id));
+    expect(workspaceDir('/w/previews/p1', [api, web])).toBe(
+      path.join('/w/previews/p1', 'workspace')
+    );
   });
 
   it('names each folder after its repository, and two of the same name apart', () => {
@@ -38,11 +41,11 @@ describe("a product's repositories, side by side", () => {
       built.has(r.id) ? 'mvpfy/x' : r.base_branch
     );
     expect(calls).toEqual([
-      'api@mvpfy/x → /w/previews/p1/workspace/api',
-      'web@develop → /w/previews/p1/workspace/web',
+      `api@mvpfy/x → ${path.join('/w/previews/p1', 'workspace', 'api')}`,
+      `web@develop → ${path.join('/w/previews/p1', 'workspace', 'web')}`,
     ]);
     expect(out).toEqual({
-      dir: '/w/previews/p1/workspace',
+      dir: path.join('/w/previews/p1', 'workspace'),
       commits: {
         api: { branch: 'mvpfy/x', commit: 'api-sha' },
         web: { branch: 'develop', commit: 'web-sha' },

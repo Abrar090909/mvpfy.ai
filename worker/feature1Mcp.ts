@@ -111,7 +111,10 @@ export function reviewFeedback(
   for (const r of rows) {
     const reason = text(r.reason);
     if (text(r.action) !== 'comment' || !reason || RUNNER_NOTE.test(reason)) continue;
-    out.push({ at: text(r.created_at), text: day(r.created_at) ? `${day(r.created_at)}: ${reason}` : reason });
+    out.push({
+      at: text(r.created_at),
+      text: day(r.created_at) ? `${day(r.created_at)}: ${reason}` : reason,
+    });
   }
   for (const c of criteria) {
     const ac = row(c);
@@ -122,7 +125,8 @@ export function reviewFeedback(
   }
   const state = text(review?.state) || text(review?.reviewState) || text(review?.review_state);
   const note = text(review?.note) || text(review?.reviewNote) || text(review?.review_note);
-  if (state === 'changes_requested' && note) out.push({ at: '~', text: `Changes requested: ${note}` });
+  if (state === 'changes_requested' && note)
+    out.push({ at: '~', text: `Changes requested: ${note}` });
 
   // By character, not locale: '~' (the review note) sorts after any date, '' before.
   out.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
@@ -299,7 +303,9 @@ export class Feature1McpReader {
     if (!story.code && !story.id) return;
     let history: unknown = [];
     try {
-      const context = await mcp.call('get_story_change_context', { session_id: story.code ?? story.id });
+      const context = await mcp.call('get_story_change_context', {
+        session_id: story.code ?? story.id,
+      });
       history = context.structured?.history;
     } catch (error) {
       if (error instanceof Feature1LoginError) throw error;
@@ -362,7 +368,11 @@ export class Feature1McpReader {
         continue;
       }
       if (STORY_NOT_READY.includes(listedStory.status)) {
-        notReady.push({ code: listedStory.code, title: listedStory.title, status: listedStory.status });
+        notReady.push({
+          code: listedStory.code,
+          title: listedStory.title,
+          status: listedStory.status,
+        });
         continue;
       }
       const detail = await mcp.call('get_user_story', { session_id: listedStory.id });

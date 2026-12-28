@@ -40,17 +40,21 @@ describe('each command inside bubblewrap', () => {
     expect(line.endsWith(`-- /bin/sh -c 'npm test && echo '\\''done'\\'''`)).toBe(true);
   });
 
-  it('names each folder once, the outer one covering those inside it', () => {
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-'));
-    fs.mkdirSync(path.join(base, 'agent', 'claude'), { recursive: true });
-    expect(
-      existing([
-        path.join(base, 'agent'),
-        path.join(base, 'agent', 'claude/'),
-        path.join(base, 'none'),
-      ])
-    ).toEqual([path.join(base, 'agent')]);
-  });
+  // bubblewrap is Linux's, and so are the paths it is given.
+  it.runIf(process.platform !== 'win32')(
+    'names each folder once, the outer one covering those inside it',
+    () => {
+      const base = fs.mkdtempSync(path.join(os.tmpdir(), 'bw-'));
+      fs.mkdirSync(path.join(base, 'agent', 'claude'), { recursive: true });
+      expect(
+        existing([
+          path.join(base, 'agent'),
+          path.join(base, 'agent', 'claude/'),
+          path.join(base, 'none'),
+        ])
+      ).toEqual([path.join(base, 'agent')]);
+    }
+  );
 
   it('is required, tried, or off', () => {
     expect(bubblewrapModeFrom({})).toBe('auto');

@@ -16,7 +16,9 @@ const redact = (t: string) => new Redactor().redact(t);
 
 describe('pull request notes from the agent', () => {
   it('sits beside the questions file', () => {
-    expect(notesFileFor(path.join(dir, 'mvpfy-questions.md'))).toBe(path.join(dir, 'mvpfy-pr-notes.md'));
+    expect(notesFileFor(path.join(dir, 'mvpfy-questions.md'))).toBe(
+      path.join(dir, 'mvpfy-pr-notes.md')
+    );
   });
 
   it('is empty when the agent wrote none', () => {
@@ -27,7 +29,10 @@ describe('pull request notes from the agent', () => {
 
   it('keeps a table, takes the managed markers out, and cuts long notes on a line', () => {
     const file = path.join(dir, 'n.md');
-    fs.writeFileSync(file, `| Old | New |\n| --- | --- |\n| Spec | What |\n${MANAGED_END}\n${MANAGED_START}`);
+    fs.writeFileSync(
+      file,
+      `| Old | New |\n| --- | --- |\n| Spec | What |\n${MANAGED_END}\n${MANAGED_START}`
+    );
     const notes = readNotes(file, redact);
     expect(notes).toContain('| Spec | What |');
     expect(notes).not.toContain(MANAGED_END);
@@ -54,7 +59,9 @@ describe('pull request notes from the agent', () => {
     };
     const withNotes = pullRequestBody({ ...base, notes: '| a | b |\n| - | - |' });
     expect(withNotes).toContain('### Notes from the build\n\n| a | b |');
-    expect(withNotes.indexOf('### Notes from the build')).toBeLessThan(withNotes.indexOf('<sub>execution'));
+    expect(withNotes.indexOf('### Notes from the build')).toBeLessThan(
+      withNotes.indexOf('<sub>execution')
+    );
     expect(pullRequestBody({ ...base, notes: '  ' })).not.toContain('Notes from the build');
     expect(pullRequestBody(base)).not.toContain('Notes from the build');
   });

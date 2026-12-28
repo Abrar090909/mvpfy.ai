@@ -197,11 +197,16 @@ describe('pulling work through MCP', () => {
   });
 
   it('leaves stories whose criteria are not approved out of a feature build', async () => {
-    const page = FEATURE_PAGE.replace('**Status**: ready_for_testing', '**Status**: ac_pending_approval');
+    const page = FEATURE_PAGE.replace(
+      '**Status**: ready_for_testing',
+      '**Status**: ac_pending_approval'
+    );
     const features = () => ({
       content: [],
       structuredContent: {
-        features: [{ id: FEATURE, code: 'ACME-F-7', title: 'Pause everything', status: 'approved' }],
+        features: [
+          { id: FEATURE, code: 'ACME-F-7', title: 'Pause everything', status: 'approved' },
+        ],
       },
     });
     const calls: Call[] = [];
@@ -218,13 +223,17 @@ describe('pulling work through MCP', () => {
       { code: 'ACME-US-2', title: 'Audit entry', status: 'ac_pending_approval' },
     ]);
     // Never read: it is not being built.
-    expect(calls.filter((c) => c.name === 'get_user_story').map((c) => c.args.session_id)).toEqual([S1]);
+    expect(calls.filter((c) => c.name === 'get_user_story').map((c) => c.args.session_id)).toEqual([
+      S1,
+    ]);
 
     const allDrafts = new Feature1McpReader(
       fakeMcp([], {
         list_features: features,
         get_feature: () => ({
-          content: [{ type: 'text', text: page.replace('**Status**: in_progress', '**Status**: draft') }],
+          content: [
+            { type: 'text', text: page.replace('**Status**: in_progress', '**Status**: draft') },
+          ],
         }),
       })
     );
@@ -242,14 +251,20 @@ describe('pulling work through MCP', () => {
           structuredContent: {
             revision: 'r1',
             history: [
-              { action: 'comment', reason: 'Changes requested: say each error once', created_at: '2026-12-04T03:30:00Z' },
+              {
+                action: 'comment',
+                reason: 'Changes requested: say each error once',
+                created_at: '2026-12-04T03:30:00Z',
+              },
             ],
           },
         }),
       })
     );
     const bug = await reader.pullWork(MCP, 'f1mcp_access', 'ACME-BUG-23');
-    expect(bug.stories[0]?.feedback).toEqual(['2026-12-04: Changes requested: say each error once']);
+    expect(bug.stories[0]?.feedback).toEqual([
+      '2026-12-04: Changes requested: say each error once',
+    ]);
   });
 
   it('pulls a story and a task on their own', async () => {
@@ -303,7 +318,11 @@ describe('pulling work through MCP', () => {
         get_user_story: () => {
           const s = story(S1, 'ACME-BUG-3', 'criterion_implementing');
           s.structuredContent.acceptance_criteria = [
-            { id: 'AC003', description: 'Persisted flags stay false', reopenReason: 'Assert the flags' } as never,
+            {
+              id: 'AC003',
+              description: 'Persisted flags stay false',
+              reopenReason: 'Assert the flags',
+            } as never,
           ];
           return s;
         },
@@ -312,8 +331,16 @@ describe('pulling work through MCP', () => {
           structuredContent: {
             revision: 'r1',
             history: [
-              { action: 'comment', reason: 'Review: the test never checks the flags', created_at: '2026-12-02T19:52:29Z' },
-              { action: 'comment', reason: 'mvpfy runner · build f99 built and checked this.', created_at: '2026-12-04T03:32:45Z' },
+              {
+                action: 'comment',
+                reason: 'Review: the test never checks the flags',
+                created_at: '2026-12-02T19:52:29Z',
+              },
+              {
+                action: 'comment',
+                reason: 'mvpfy runner · build f99 built and checked this.',
+                created_at: '2026-12-04T03:32:45Z',
+              },
             ],
           },
         }),
@@ -449,13 +476,21 @@ describe('what a reviewer sent back, for the brief', () => {
       reviewFeedback(
         [
           { action: 'comment', reason: 'Second', created_at: '2026-12-03T10:00:00Z' },
-          { action: 'comment', reason: 'mvpfy runner · build 1 stopped.', created_at: '2026-12-03T11:00:00Z' },
+          {
+            action: 'comment',
+            reason: 'mvpfy runner · build 1 stopped.',
+            created_at: '2026-12-03T11:00:00Z',
+          },
           { action: 'update', reason: 'Renamed', created_at: '2026-12-03T12:00:00Z' },
           { action: 'comment', reason: 'First', created_at: '2026-12-01T10:00:00Z' },
         ],
         [{ id: 'AC002', description: 'x', reopenReason: 'No test for two failures' }]
       )
-    ).toEqual(['Reopened AC002: No test for two failures', '2026-12-01: First', '2026-12-03: Second']);
+    ).toEqual([
+      'Reopened AC002: No test for two failures',
+      '2026-12-01: First',
+      '2026-12-03: Second',
+    ]);
   });
 
   it('says each point once, ends with a changes-requested note, and keeps only the latest few', () => {
@@ -475,6 +510,11 @@ describe('what a reviewer sent back, for the brief', () => {
   });
 
   it('has nothing to say about an item nobody sent back', () => {
-    expect(reviewFeedback(undefined, [{ description: 'x' }], { review_state: 'approved', review_note: 'ok' })).toEqual([]);
+    expect(
+      reviewFeedback(undefined, [{ description: 'x' }], {
+        review_state: 'approved',
+        review_note: 'ok',
+      })
+    ).toEqual([]);
   });
 });

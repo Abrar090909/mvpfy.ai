@@ -100,7 +100,9 @@ describe('what a run spent', () => {
     const stdout =
       '{"type":"turn.completed","usage":{"input_tokens":1000,"cached_input_tokens":800,"output_tokens":50}}\n';
     const runner: CommandRunner = { run: async () => ({ ...ok, stdout }) };
-    const outcome = await new CliAgentRunner(runner, { PATH: '/usr/bin' }, (l) => lines.push(l)).run({
+    const outcome = await new CliAgentRunner(runner, { PATH: '/usr/bin' }, (l) =>
+      lines.push(l)
+    ).run({
       ...input('codex'),
       model: 'gpt-5',
       step: 'FEA-US-1 · build',
@@ -113,10 +115,8 @@ describe('what a run spent', () => {
 
   it('says nothing when the agent reported nothing', async () => {
     const lines: string[] = [];
-    const outcome = await new CliAgentRunner(
-      { run: async () => ok },
-      { PATH: '/usr/bin' },
-      (l) => lines.push(l)
+    const outcome = await new CliAgentRunner({ run: async () => ok }, { PATH: '/usr/bin' }, (l) =>
+      lines.push(l)
     ).run(input('claude'));
     expect(outcome.usage).toBeUndefined();
     expect(lines).toEqual([]);

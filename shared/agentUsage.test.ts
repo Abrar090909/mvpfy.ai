@@ -39,7 +39,12 @@ describe('reading what an agent run spent', () => {
 
   it('writes one line the cloud reads', () => {
     expect(
-      usageLine('FEA-US-1 · build', 'codex', 'gpt-5', { input: 1, cacheRead: 2, cacheWrite: 0, output: 3 })
+      usageLine('FEA-US-1 · build', 'codex', 'gpt-5', {
+        input: 1,
+        cacheRead: 2,
+        cacheWrite: 0,
+        output: 3,
+      })
     ).toBe(
       'USAGE {"step":"FEA-US-1 · build","agent":"codex","model":"gpt-5","input":1,"cacheRead":2,"cacheWrite":0,"output":3}'
     );

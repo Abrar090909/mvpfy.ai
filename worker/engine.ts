@@ -329,9 +329,7 @@ export class ExecutionEngine {
         row.prepared = true;
       } catch (error) {
         row.prepared = false;
-        row.error = this.deps.redactor.line(
-          gitFailureText(error)
-        );
+        row.error = this.deps.redactor.line(gitFailureText(error));
       }
       this.deps.store.save(checkpoint, this.now());
     }
@@ -442,7 +440,15 @@ export class ExecutionEngine {
     // what would actually land.
     for (const repositoryId of Object.keys(worktrees)) {
       if (signal.aborted) return this.finish(checkpoint, 'cancelled', 'Cancelled part-way');
-      const caught = await this.catchUp(checkpoint, repositoryId, worktrees, units, questionsFile, checks, signal);
+      const caught = await this.catchUp(
+        checkpoint,
+        repositoryId,
+        worktrees,
+        units,
+        questionsFile,
+        checks,
+        signal
+      );
       if (caught === 'cancelled') return this.finish(checkpoint, 'cancelled', 'Cancelled part-way');
     }
 
@@ -1122,9 +1128,7 @@ export class ExecutionEngine {
     } catch (error) {
       this.log(
         `${repo.name}: could not bring in the latest ${repo.base_branch}, handing over as built: ` +
-          this.deps.redactor.line(
-            gitFailureText(error)
-          )
+          this.deps.redactor.line(gitFailureText(error))
       );
       return 'unchanged';
     }
@@ -1142,13 +1146,20 @@ export class ExecutionEngine {
         `Resolving conflicts with the latest ${repo.base_branch} in ${repo.name}`
       );
       this.log(`${repo.name}: conflicts with ${repo.base_branch} in ${merge.conflicts.join(', ')}`);
-      const outcome = await this.askAgent(checkpoint, worktrees, units, questionsFile, signal, 'merge conflicts', (ctx) =>
-        buildMergePrompt(ctx, {
-          repositoryName: repo.name,
-          baseBranch: repo.base_branch,
-          worktree: tree,
-          conflicts: merge.conflicts,
-        })
+      const outcome = await this.askAgent(
+        checkpoint,
+        worktrees,
+        units,
+        questionsFile,
+        signal,
+        'merge conflicts',
+        (ctx) =>
+          buildMergePrompt(ctx, {
+            repositoryName: repo.name,
+            baseBranch: repo.base_branch,
+            worktree: tree,
+            conflicts: merge.conflicts,
+          })
       );
       if (outcome.cancelled || signal.aborted) return 'cancelled';
       const done = await this.deps.git.concludeMerge(tree, merge.conflicts, merge.base);
@@ -1191,15 +1202,22 @@ export class ExecutionEngine {
         'implementing',
         `Fixing the checks after bringing in ${repo.base_branch} in ${repo.name} (attempt ${attempt} of ${MERGE_REPAIRS})`
       );
-      const outcome = await this.askAgent(checkpoint, worktrees, units, questionsFile, signal, `checks after merge ${attempt}`, (ctx) =>
-        buildRepairPrompt(ctx, {
-          failure:
-            `These failed after the latest ${repo.base_branch} was merged into this branch; they ` +
-            `passed before it. Fix how the two fit together, keeping what came from ${repo.base_branch}.\n\n` +
-            failureBrief(failures),
-          attempt,
-          of: MERGE_REPAIRS,
-        })
+      const outcome = await this.askAgent(
+        checkpoint,
+        worktrees,
+        units,
+        questionsFile,
+        signal,
+        `checks after merge ${attempt}`,
+        (ctx) =>
+          buildRepairPrompt(ctx, {
+            failure:
+              `These failed after the latest ${repo.base_branch} was merged into this branch; they ` +
+              `passed before it. Fix how the two fit together, keeping what came from ${repo.base_branch}.\n\n` +
+              failureBrief(failures),
+            attempt,
+            of: MERGE_REPAIRS,
+          })
       );
       if (outcome.cancelled || signal.aborted) return 'cancelled';
       await this.commitUnit(checkpoint, worktrees, units[units.length - 1] ?? execution.snapshot);
@@ -1363,21 +1381,21 @@ export class ExecutionEngine {
       const github = PullRequests.repoFrom(origin);
       if (!github) throw new Error(`Could not tell which GitHub repository ${origin} is`);
       const managed = pullRequestBody({
-          ...(execution.snapshot.code ? { artifactCode: execution.snapshot.code } : {}),
-          artifactTitle: execution.snapshot.title ?? 'Implementation',
-          executionId: execution.id,
-          requirementsRevision: execution.snapshot.digest,
-          acceptanceCriteria: (execution.snapshot.acceptanceCriteria ?? [])
-            .map((ac, i) => ({ id: String(ac.id ?? i), text: criterionText(ac) }))
-            .filter((ac) => ac.text),
-          verification: verification.map((r) => ({
-            name: r.name,
-            outcome: r.outcome,
-            ...(r.reason ? { reason: r.reason } : {}),
-          })),
-          ...(checkpoint.sameCause?.length ? { sameCause: checkpoint.sameCause } : {}),
-          ...(checkpoint.prNotes ? { notes: checkpoint.prNotes } : {}),
-        });
+        ...(execution.snapshot.code ? { artifactCode: execution.snapshot.code } : {}),
+        artifactTitle: execution.snapshot.title ?? 'Implementation',
+        executionId: execution.id,
+        requirementsRevision: execution.snapshot.digest,
+        acceptanceCriteria: (execution.snapshot.acceptanceCriteria ?? [])
+          .map((ac, i) => ({ id: String(ac.id ?? i), text: criterionText(ac) }))
+          .filter((ac) => ac.text),
+        verification: verification.map((r) => ({
+          name: r.name,
+          outcome: r.outcome,
+          ...(r.reason ? { reason: r.reason } : {}),
+        })),
+        ...(checkpoint.sameCause?.length ? { sameCause: checkpoint.sameCause } : {}),
+        ...(checkpoint.prNotes ? { notes: checkpoint.prNotes } : {}),
+      });
       const pr = await this.deps.pullRequests.ensure({
         worktree: tree,
         owner: github.owner,
@@ -1393,14 +1411,13 @@ export class ExecutionEngine {
       row.pullRequestUrl = pr.url;
       row.outcome = 'pr_created';
       this.deps.store.save(checkpoint, this.now());
-      if (!pr.createdByThisAttempt) await this.refreshPullRequest(checkpoint, row, tree, github, pr.number, managed);
+      if (!pr.createdByThisAttempt)
+        await this.refreshPullRequest(checkpoint, row, tree, github, pr.number, managed);
       await this.closeEarlierPullRequest(checkpoint, row, github, pr.url);
       return this.reportRepository(checkpoint, row, verification, [pr.url]);
     } catch (error) {
       if (error instanceof StaleAttemptError) throw error;
-      row.error = this.deps.redactor.line(
-        gitFailureText(error)
-      );
+      row.error = this.deps.redactor.line(gitFailureText(error));
       this.deps.store.save(checkpoint, this.now());
       return `${repo.name}: ${row.error}.`;
     }
@@ -1419,14 +1436,25 @@ export class ExecutionEngine {
     const github = parseGitHubRepo(repo.url);
     if (!code || !github) return null;
     try {
-      const open = await this.deps.pullRequests.openForItem(os.tmpdir(), github.owner, github.name, code);
+      const open = await this.deps.pullRequests.openForItem(
+        os.tmpdir(),
+        github.owner,
+        github.name,
+        code
+      );
       if (!open || open.headBranch === executionBranch(execution.id)) return null;
-      const commit = await this.deps.git.remoteBranchCommit(execution.tenant_id, repo, open.headBranch);
+      const commit = await this.deps.git.remoteBranchCommit(
+        execution.tenant_id,
+        repo,
+        open.headBranch
+      );
       if (!commit) return null;
       this.deps.log?.(`${repo.name}: continuing from ${open.url} (${open.headBranch})`);
       return { url: open.url, number: open.number, branch: open.headBranch, commit };
     } catch (error) {
-      this.deps.log?.(`${repo.name}: could not look for an earlier pull request: ${(error as Error).message}`);
+      this.deps.log?.(
+        `${repo.name}: could not look for an earlier pull request: ${(error as Error).message}`
+      );
       return null;
     }
   }
@@ -1450,7 +1478,9 @@ export class ExecutionEngine {
     try {
       const ok = await this.deps.pullRequests.refreshBody(target, number, managed);
       if (!ok) {
-        this.deps.log?.(`incomplete: could not refresh the description of ${row.pullRequestUrl}; the new commits are on it`);
+        this.deps.log?.(
+          `incomplete: could not refresh the description of ${row.pullRequestUrl}; the new commits are on it`
+        );
         return;
       }
       const commits = row.commits?.length ?? 0;
@@ -1463,7 +1493,9 @@ export class ExecutionEngine {
       row.refreshed = true;
       this.deps.store.save(checkpoint, this.now());
     } catch (error) {
-      this.deps.log?.(`incomplete: could not refresh ${row.pullRequestUrl}: ${(error as Error).message}`);
+      this.deps.log?.(
+        `incomplete: could not refresh ${row.pullRequestUrl}: ${(error as Error).message}`
+      );
     }
   }
 
@@ -1488,10 +1520,14 @@ export class ExecutionEngine {
         earlier.closed = true;
         this.deps.store.save(checkpoint, this.now());
       } else {
-        this.deps.log?.(`could not close the earlier pull request ${earlier.url}; close it by hand`);
+        this.deps.log?.(
+          `could not close the earlier pull request ${earlier.url}; close it by hand`
+        );
       }
     } catch (error) {
-      this.deps.log?.(`could not close the earlier pull request ${earlier.url}: ${(error as Error).message}`);
+      this.deps.log?.(
+        `could not close the earlier pull request ${earlier.url}: ${(error as Error).message}`
+      );
     }
   }
 
