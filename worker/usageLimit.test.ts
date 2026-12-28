@@ -28,7 +28,10 @@ describe('an agent stopped by its usage limit', () => {
   });
 
   it('says so in words a person can act on', () => {
-    const message = usageLimitMessage({ resetsAt: new Date(1797076800 * 1000) }, 'FEA-US-571 — Act');
+    const message = usageLimitMessage(
+      { resetsAt: new Date(1797076800 * 1000) },
+      'FEA-US-571 — Act'
+    );
     expect(message).toContain('reached its usage limit while building FEA-US-571 — Act');
     expect(message).toContain('It resets at 2026-12-12 12:00 UTC.');
     expect(usageLimitMessage({ resetsAt: null }, 'X')).not.toContain('resets');

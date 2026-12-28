@@ -170,19 +170,38 @@ describe('catching a build up with its base branch (real git)', () => {
     require('node:child_process').execSync(cmd, {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' },
+      env: {
+        ...process.env,
+        GIT_AUTHOR_NAME: 't',
+        GIT_AUTHOR_EMAIL: 't@t',
+        GIT_COMMITTER_NAME: 't',
+        GIT_COMMITTER_EMAIL: 't@t',
+      },
     });
 
   async function setup() {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'catchup-'));
     const origin = path.join(root, 'origin');
     fs.mkdirSync(origin);
-    sh(origin, 'git init -q -b main && printf "one\\ntwo\\nthree\\n" > a.txt && git add . && git commit -qm init');
+    sh(
+      origin,
+      'git init -q -b main && printf "one\\ntwo\\nthree\\n" > a.txt && git add . && git commit -qm init'
+    );
     const layout = new Layout(path.join(root, 'work'));
     const git = new Git(new ShellRunner(), layout);
-    const repo = { id: '33333333-3333-4333-8333-333333333333', name: 'api', url: origin, base_branch: 'main' } as unknown as ExecutionRepository;
+    const repo = {
+      id: '33333333-3333-4333-8333-333333333333',
+      name: 'api',
+      url: origin,
+      base_branch: 'main',
+    } as unknown as ExecutionRepository;
     const base = await git.baseCommit('11111111-1111-4111-8111-111111111111', repo);
-    const tree = await git.prepareWorktree('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', repo, base);
+    const tree = await git.prepareWorktree(
+      '11111111-1111-4111-8111-111111111111',
+      '22222222-2222-4222-8222-222222222222',
+      repo,
+      base
+    );
     return { origin, git, repo, tree };
   }
 
@@ -194,7 +213,9 @@ describe('catching a build up with its base branch (real git)', () => {
     const r = await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree);
     expect(r.outcome).toBe('merged');
     expect(fs.readFileSync(path.join(tree, 'c.txt'), 'utf8')).toBe('theirs\n');
-    expect((await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree)).outcome).toBe('up_to_date');
+    expect((await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree)).outcome).toBe(
+      'up_to_date'
+    );
   });
 
   it('commits a deletion already staged (as merging main leaves it) without git add failing', async () => {
@@ -224,7 +245,10 @@ describe('catching a build up with its base branch (real git)', () => {
     sh(origin, 'printf "one\\nTHEIRS\\nthree\\n" > a.txt && git commit -qam theirs');
     const r = await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree);
     expect(r).toMatchObject({ outcome: 'conflicts', conflicts: ['a.txt'] });
-    expect(await git.concludeMerge(tree, r.conflicts, r.base)).toEqual({ ok: false, unresolved: ['a.txt'] });
+    expect(await git.concludeMerge(tree, r.conflicts, r.base)).toEqual({
+      ok: false,
+      unresolved: ['a.txt'],
+    });
     expect(fs.readFileSync(path.join(tree, 'a.txt'), 'utf8')).toBe('one\nMINE\nthree\n');
 
     const again = await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree);
@@ -232,7 +256,9 @@ describe('catching a build up with its base branch (real git)', () => {
     const done = await git.concludeMerge(tree, again.conflicts, again.base);
     expect(done.ok).toBe(true);
     expect(await git.hasUncommittedChanges(tree)).toBe(false);
-    expect((await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree)).outcome).toBe('up_to_date');
+    expect((await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree)).outcome).toBe(
+      'up_to_date'
+    );
   });
 
   it('finishes a conflicted merge when the base also deleted a file', async () => {
@@ -241,7 +267,10 @@ describe('catching a build up with its base branch (real git)', () => {
     await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree);
     fs.writeFileSync(path.join(tree, 'a.txt'), 'one\nMINE\nthree\n');
     await git.commit(tree, 'mine', ['a.txt']);
-    sh(origin, 'printf "one\\nTHEIRS\\nthree\\n" > a.txt && git rm -q gone2.txt && git commit -qam theirs');
+    sh(
+      origin,
+      'printf "one\\nTHEIRS\\nthree\\n" > a.txt && git rm -q gone2.txt && git commit -qam theirs'
+    );
     const r = await git.catchUp('11111111-1111-4111-8111-111111111111', repo, tree);
     expect(r).toMatchObject({ outcome: 'conflicts', conflicts: ['a.txt'] });
     fs.writeFileSync(path.join(tree, 'a.txt'), 'one\nMINE and THEIRS\nthree\n');
@@ -257,7 +286,7 @@ describe('a push whose connection dropped after the remote took it', () => {
   const dropped = {
     code: 1,
     stderr:
-      'error: RPC failed; curl 92 Stream error in the HTTP/2 framing layer\nremote: Create a pull request for \'mvpfy/x\' on GitHub',
+      "error: RPC failed; curl 92 Stream error in the HTTP/2 framing layer\nremote: Create a pull request for 'mvpfy/x' on GitHub",
   };
 
   it('carries on when the remote branch is the commit that was pushed', async () => {
@@ -276,7 +305,9 @@ describe('a push whose connection dropped after the remote took it', () => {
         .when(/^git rev-parse HEAD/, { code: 0, stdout: `${sha}\n` })
         .when(/^git ls-remote origin/, { code: 0, stdout: listed });
       const git = new Git(runner, new Layout('/tmp/mvpfy-push-test'));
-      await expect(git.push('/tmp/mvpfy-push-test/co', 'mvpfy/x', 'main')).rejects.toThrow(/push failed/);
+      await expect(git.push('/tmp/mvpfy-push-test/co', 'mvpfy/x', 'main')).rejects.toThrow(
+        /push failed/
+      );
     }
   });
 });

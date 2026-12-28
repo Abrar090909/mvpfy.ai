@@ -409,7 +409,9 @@ export async function implement(reference: string): Promise<number> {
   if (feature.notReady?.length) {
     log(
       `${feature.notReady.length} left out, criteria not approved yet: ` +
-        feature.notReady.map((s) => `${s.code ?? s.title} (${s.status.replace(/_/g, ' ')})`).join(', ')
+        feature.notReady
+          .map((s) => `${s.code ?? s.title} (${s.status.replace(/_/g, ' ')})`)
+          .join(', ')
     );
   }
   for (const story of feature.stories) {

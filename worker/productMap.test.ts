@@ -222,7 +222,8 @@ describe('what the map counts as code', () => {
       '.agents/skills/ship.js',
       '.claude/hooks/x.js',
       'backend/routes/__tests__/a.test.js',
-    ]) expect(isMappedCode(f)).toBe(false);
+    ])
+      expect(isMappedCode(f)).toBe(false);
     for (const f of ['backend/routes/assistant.js', 'frontend/src/os/views/OutcomeView.vue']) {
       expect(isMappedCode(f)).toBe(true);
     }

@@ -34,7 +34,13 @@ export interface RepositoryCheckpoint {
    * holds is kept, and it is closed once this build's pull request is open.
    * Null when there was none; absent until looked for.
    */
-  continues?: { url: string; number: number; branch: string; commit: string; closed?: boolean } | null;
+  continues?: {
+    url: string;
+    number: number;
+    branch: string;
+    commit: string;
+    closed?: boolean;
+  } | null;
   /** This build's commits are on the continued pull request's branch too. */
   pushedToContinued?: boolean;
   /** The continued pull request's description was brought up to this build. */

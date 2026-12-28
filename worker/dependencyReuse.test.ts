@@ -33,21 +33,29 @@ describe('installed dependencies kept between builds', { timeout: 30_000 }, () =
     install(first, cache);
     const second = checkout(base, 'two', '{"lock":1}');
     expect(install(second, cache)).toMatch(/reused/);
-    expect(fs.readFileSync(path.join(base, 'installs.log'), 'utf8').trim().split('\n')).toHaveLength(1);
-    expect(fs.readFileSync(path.join(second, 'node_modules/left-pad/index.js'), 'utf8')).toBe('v1\n');
+    expect(
+      fs.readFileSync(path.join(base, 'installs.log'), 'utf8').trim().split('\n')
+    ).toHaveLength(1);
+    expect(fs.readFileSync(path.join(second, 'node_modules/left-pad/index.js'), 'utf8')).toBe(
+      'v1\n'
+    );
 
     // npm's own record is rewritten in place; doing so must not reach what is kept.
     fs.writeFileSync(path.join(second, 'node_modules/.package-lock.json'), 'changed');
     const third = checkout(base, 'three', '{"lock":1}');
     install(third, cache);
-    expect(fs.readFileSync(path.join(third, 'node_modules/.package-lock.json'), 'utf8')).toBe('{"a":1}\n');
+    expect(fs.readFileSync(path.join(third, 'node_modules/.package-lock.json'), 'utf8')).toBe(
+      '{"a":1}\n'
+    );
   });
 
   it('installs again when the lock file changed, and keeps only the latest few', () => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), 'deps-'));
     const cache = path.join(base, 'cache');
     for (const n of [1, 2, 3]) install(checkout(base, `c${n}`, `{"lock":${n}}`), cache, INSTALL, 2);
-    expect(fs.readFileSync(path.join(base, 'installs.log'), 'utf8').trim().split('\n')).toHaveLength(3);
+    expect(
+      fs.readFileSync(path.join(base, 'installs.log'), 'utf8').trim().split('\n')
+    ).toHaveLength(3);
     expect(fs.readdirSync(cache)).toHaveLength(2);
   });
 

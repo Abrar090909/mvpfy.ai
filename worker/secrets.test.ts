@@ -24,27 +24,34 @@ describe('the secrets scan of what a build added', () => {
     const runner = new ScriptedRunner().when(/npm test/, { code: 0 }).when(/talisman/, { code: 0 });
     const results = await verify(runner, BASE);
     expect(results.map((r) => r.name)).toEqual(['npm test', 'Secrets in the change (Talisman)']);
-    expect(runner.calls[1]?.command).toContain(`refs/heads/mvpfy %s refs/heads/mvpfy %s' "$head" "${BASE}"`);
+    expect(runner.calls[1]?.command).toContain(
+      `refs/heads/mvpfy %s refs/heads/mvpfy %s' "$head" "${BASE}"`
+    );
     expect(runner.calls[1]?.command).toContain('talisman --githook pre-push');
   });
 
   it('fails when Talisman finds something, like any failing check', async () => {
-    const runner = new ScriptedRunner()
-      .when(/npm test/, { code: 0 })
-      .when(/talisman/, { code: 1, stdout: '| config.js | Expected file to not contain hex encoded texts | high |' });
+    const runner = new ScriptedRunner().when(/npm test/, { code: 0 }).when(/talisman/, {
+      code: 1,
+      stdout: '| config.js | Expected file to not contain hex encoded texts | high |',
+    });
     const [, secrets] = await verify(runner, BASE);
     expect(secrets).toMatchObject({ outcome: 'failed', stepId: 'secrets-r1' });
     expect(secrets?.output).toContain('config.js');
   });
 
   it('says it could not run when Talisman is not installed, rather than passing', async () => {
-    const runner = new ScriptedRunner().when(/npm test/, { code: 0 }).when(/talisman/, { code: 127 });
+    const runner = new ScriptedRunner()
+      .when(/npm test/, { code: 0 })
+      .when(/talisman/, { code: 127 });
     const [, secrets] = await verify(runner, BASE);
     expect(secrets?.outcome).toBe('unavailable');
   });
 
   it('does not turn "nothing could run" into a pass', async () => {
-    const runner = new ScriptedRunner().when(/npm test/, { code: 127 }).when(/talisman/, { code: 0 });
+    const runner = new ScriptedRunner()
+      .when(/npm test/, { code: 127 })
+      .when(/talisman/, { code: 0 });
     const results = await verify(runner, BASE);
     expect(results.map((r) => r.outcome)).toEqual(['unavailable']);
   });
