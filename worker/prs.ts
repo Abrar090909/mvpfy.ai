@@ -182,11 +182,21 @@ export class PullRequests {
       .sort((a, b) => Number(b.number) - Number(a.number));
     const row = mine[0];
     if (!row || !Number.isFinite(Number(row.number))) return null;
-    return { url: String(row.url), number: Number(row.number), headBranch: String(row.headRefName) };
+    return {
+      url: String(row.url),
+      number: Number(row.number),
+      headBranch: String(row.headRefName),
+    };
   }
 
   /** Close a pull request with a comment saying why. */
-  async close(cwd: string, owner: string, name: string, number: number, comment: string): Promise<boolean> {
+  async close(
+    cwd: string,
+    owner: string,
+    name: string,
+    number: number,
+    comment: string
+  ): Promise<boolean> {
     const res = await this.gh(
       cwd,
       `pr close ${number} --repo ${posixQuote(`${owner}/${name}`)} --comment ${posixQuote(comment.slice(0, 60_000))}`
@@ -323,7 +333,10 @@ export class PullRequests {
     const bodyFile = path.join(target.worktree, '.mvpfy-pr-body.md');
     fs.writeFileSync(bodyFile, next, 'utf8');
     try {
-      const res = await this.gh(target.worktree, `pr edit ${number} --repo ${repo} --body-file ${posixQuote(bodyFile)}`);
+      const res = await this.gh(
+        target.worktree,
+        `pr edit ${number} --repo ${repo} --body-file ${posixQuote(bodyFile)}`
+      );
       return res.code === 0;
     } finally {
       fs.rmSync(bodyFile, { force: true });

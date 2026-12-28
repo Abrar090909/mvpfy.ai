@@ -40,7 +40,9 @@ describe('places with the same cause, reported by the agent', () => {
     const { checkpoint } = await start(featureExecution());
     agentChanges(h, IDS.repoApi, IDS.repoWeb);
     h.agent.outcomes = [
-      { tail: 'Fixed.\nSAME_CAUSE views/OutcomeResponseService.js:12 — Outcome chat offers Log a bug it cannot create' },
+      {
+        tail: 'Fixed.\nSAME_CAUSE views/OutcomeResponseService.js:12 — Outcome chat offers Log a bug it cannot create',
+      },
     ];
 
     expect(await h.engine.run(checkpoint, never)).toBe('ready_for_testing');
@@ -183,7 +185,9 @@ describe('a story sent back after review', () => {
     expect(h.prs.refreshes).toHaveLength(1);
     expect(h.prs.refreshes[0].number).toBe(76);
     expect(h.prs.refreshes[0].managed).toContain('Built by a mvpfy worker');
-    expect(h.prs.comments).toEqual([{ number: 76, body: expect.stringMatching(/^Updated by build `/) }]);
+    expect(h.prs.comments).toEqual([
+      { number: 76, body: expect.stringMatching(/^Updated by build `/) },
+    ]);
     const row = checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi);
     expect(row?.pullRequestUrl).toBe('https://github.com/acme/api/pull/76');
   });
@@ -204,17 +208,28 @@ describe('a story sent back after review', () => {
     expect(h.prs.creates).toHaveLength(0);
     expect(h.prs.closed).toEqual([]);
     const row = checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi);
-    expect(row?.error).toMatch(/Could not update the open pull request https:\/\/github\.com\/acme\/api\/pull\/76/);
+    expect(row?.error).toMatch(
+      /Could not update the open pull request https:\/\/github\.com\/acme\/api\/pull\/76/
+    );
     expect(row?.error).toMatch(/no new pull request was opened/);
   });
 
   it('still hands over when only the description refresh fails', async () => {
     const earlier = 'mvpfy/0a3d6f4c-662f-4aeb-b497-fded7fa6b473';
-    h.prs.earlier.set('acme/api#US-09', { url: 'https://github.com/acme/api/pull/76', number: 76, headBranch: earlier });
+    h.prs.earlier.set('acme/api#US-09', {
+      url: 'https://github.com/acme/api/pull/76',
+      number: 76,
+      headBranch: earlier,
+    });
     h.prs.open.set(`acme/${IDS.repoApi.slice(0, 8)}#${earlier}`, {
-      url: 'https://github.com/acme/api/pull/76', number: 76, repositoryOwner: 'acme',
-      repositoryName: IDS.repoApi.slice(0, 8), headBranch: earlier, baseBranch: 'main',
-      createdByThisAttempt: false, state: 'OPEN',
+      url: 'https://github.com/acme/api/pull/76',
+      number: 76,
+      repositoryOwner: 'acme',
+      repositoryName: IDS.repoApi.slice(0, 8),
+      headBranch: earlier,
+      baseBranch: 'main',
+      createdByThisAttempt: false,
+      state: 'OPEN',
     });
     h.git.remoteBranches.set(earlier, 'c'.repeat(40));
     h.prs.failRefresh = true;
@@ -249,7 +264,9 @@ describe('catching up with the base before handing over', () => {
     expect(ending).toBe('ready_for_testing');
     expect(h.git.catchUps).toEqual([IDS.repoApi]);
     expect(h.agent.runs).toHaveLength(1);
-    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe('e'.repeat(40));
+    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(
+      'e'.repeat(40)
+    );
     expect(h.git.pushes).toHaveLength(1);
   });
 
@@ -263,7 +280,9 @@ describe('catching up with the base before handing over', () => {
     expect(h.agent.runs).toHaveLength(2);
     expect(h.agent.runs[1].prompt).toMatch(/git stopped\non conflicts in:/);
     expect(h.agent.runs[1].prompt).toContain('• src/views/OutcomeView.vue');
-    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe('e'.repeat(40));
+    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(
+      'e'.repeat(40)
+    );
   });
 
   it('hands over as built when the conflicts are left unresolved', async () => {
@@ -275,7 +294,9 @@ describe('catching up with the base before handing over', () => {
     const ending = await h.engine.run(checkpoint, never);
     expect(ending).toBe('ready_for_testing');
     expect(h.git.aborted).toEqual([IDS.repoApi]);
-    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(h.git.base);
+    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(
+      h.git.base
+    );
     expect(h.prs.creates).toHaveLength(1);
   });
 
@@ -283,13 +304,16 @@ describe('catching up with the base before handing over', () => {
     const { checkpoint } = await start(standaloneStoryExecution());
     agentChanges(h, IDS.repoApi);
     h.git.latestBase = 'e'.repeat(40);
-    h.git.onMerge = () => h.runner.when(/npm test/, { code: 1, stderr: 'merged badly' }, { times: 1, cwd: /repos/ });
+    h.git.onMerge = () =>
+      h.runner.when(/npm test/, { code: 1, stderr: 'merged badly' }, { times: 1, cwd: /repos/ });
     const ending = await h.engine.run(checkpoint, never);
     expect(ending).toBe('ready_for_testing');
     expect(h.agent.runs).toHaveLength(2);
     expect(h.agent.runs[1].prompt).toMatch(/failed after the latest main was merged/);
     expect(h.git.resets).toEqual([]);
-    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe('e'.repeat(40));
+    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(
+      'e'.repeat(40)
+    );
   });
 
   it('undoes the merge and hands over as built when the checks stay broken', async () => {
@@ -306,7 +330,9 @@ describe('catching up with the base before handing over', () => {
     expect(ending).toBe('ready_for_testing');
     expect(h.agent.runs).toHaveLength(3);
     expect(h.git.resets).toHaveLength(1);
-    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(h.git.base);
+    expect(checkpoint.repositories.find((r) => r.repositoryId === IDS.repoApi)?.baseCommit).toBe(
+      h.git.base
+    );
     expect(h.prs.creates).toHaveLength(1);
   });
 
@@ -590,7 +616,10 @@ describe('notes for the pull request', () => {
     h.agent.onRun = () => {
       const dir = h.layout.agentDir(claimed.tenant_id, claimed.id);
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'mvpfy-pr-notes.md'), '| Old | Now |\n| --- | --- |\n| Spec | What tab |\n');
+      fs.writeFileSync(
+        path.join(dir, 'mvpfy-pr-notes.md'),
+        '| Old | Now |\n| --- | --- |\n| Spec | What tab |\n'
+      );
     };
     const ending = await h.engine.run(checkpoint, never);
     expect(ending).toBe('ready_for_testing');

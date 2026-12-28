@@ -18,10 +18,7 @@ const MAX_LENGTH = 300;
 export function reportedSameCause(agentOutput: string): string[] {
   const out: string[] = [];
   for (const match of agentOutput.matchAll(/^[\t ]*[-*•]?[\t ]*SAME_CAUSE[\t ]+(.+)$/gm)) {
-    const line = (match[1] ?? '')
-      .replace(/[`*_]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const line = (match[1] ?? '').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
     if (line.length < 8) continue;
     const clipped = line.length > MAX_LENGTH ? `${line.slice(0, MAX_LENGTH - 1)}…` : line;
     if (!out.includes(clipped)) out.push(clipped);

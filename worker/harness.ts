@@ -169,7 +169,11 @@ export class FakeGit {
     const id = this.idOf(dir);
     this.catchUps.push(id);
     if (!this.latestBase) {
-      return { base: this.cutFrom.get(id) ?? this.base, outcome: 'up_to_date' as const, conflicts: [] };
+      return {
+        base: this.cutFrom.get(id) ?? this.base,
+        outcome: 'up_to_date' as const,
+        conflicts: [],
+      };
     }
     const base = this.latestBase;
     const conflicts = this.conflictsIn.get(id);

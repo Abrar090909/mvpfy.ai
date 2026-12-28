@@ -142,7 +142,8 @@ export function gitReason(output: string): string {
         !/^remote:\s*Create a pull request for/i.test(l) &&
         !/^remote:\s*https?:\/\/\S+\/pull\/new\//.test(l)
     );
-  const reason = (l: string) => /^(fatal|error):|^!|\[(remote )?rejected\]|^remote:\s*error/i.test(l);
+  const reason = (l: string) =>
+    /^(fatal|error):|^!|\[(remote )?rejected\]|^remote:\s*error/i.test(l);
   return [...lines.filter(reason), ...lines.filter((l) => !reason(l))].join(' | ');
 }
 
@@ -462,7 +463,10 @@ export class Git {
     const clone = await this.ensureClone(tenantId, repo);
     try {
       const sha = (
-        await this.git(clone, `rev-parse --verify --quiet ${posixQuote(`refs/remotes/origin/${branch}`)}`)
+        await this.git(
+          clone,
+          `rev-parse --verify --quiet ${posixQuote(`refs/remotes/origin/${branch}`)}`
+        )
       ).trim();
       return /^[0-9a-f]{40}$/i.test(sha) ? sha : null;
     } catch {
@@ -489,7 +493,11 @@ export class Git {
     tenantId: string,
     repo: ExecutionRepository,
     dir: string
-  ): Promise<{ base: string; outcome: 'up_to_date' | 'merged' | 'conflicts'; conflicts: string[] }> {
+  ): Promise<{
+    base: string;
+    outcome: 'up_to_date' | 'merged' | 'conflicts';
+    conflicts: string[];
+  }> {
     if (await this.merging(dir)) await this.git(dir, 'merge --abort');
     const base = await this.baseCommit(tenantId, repo);
     if (!/^[0-9a-f]{40}$/i.test(base)) throw new Error(`Not a commit: ${base}`);
@@ -550,7 +558,9 @@ export class Git {
     // are added (the same rule as commit()).
     if (paths.length > 0) {
       const inIndex = new Set(
-        (await this.git(dir, `ls-files -z -- ${paths.map(posixQuote).join(' ')}`)).split('\0').filter(Boolean)
+        (await this.git(dir, `ls-files -z -- ${paths.map(posixQuote).join(' ')}`))
+          .split('\0')
+          .filter(Boolean)
       );
       const addable = paths.filter((p) => inIndex.has(p) || fs.existsSync(path.join(dir, p)));
       if (addable.length > 0) await this.git(dir, `add -A -- ${addable.map(posixQuote).join(' ')}`);
@@ -640,7 +650,9 @@ export class Git {
     // "pathspec did not match any files". It is committed as staged, so only
     // paths still in the index or on disk are added.
     const quoted = paths.map(posixQuote).join(' ');
-    const inIndex = new Set((await this.git(dir, `ls-files -z -- ${quoted}`)).split('\0').filter(Boolean));
+    const inIndex = new Set(
+      (await this.git(dir, `ls-files -z -- ${quoted}`)).split('\0').filter(Boolean)
+    );
     const addable = paths.filter((p) => inIndex.has(p) || fs.existsSync(path.join(dir, p)));
     if (addable.length) await this.git(dir, `add -- ${addable.map(posixQuote).join(' ')}`);
     const staged = await this.git(dir, 'diff --cached --name-only');
@@ -711,7 +723,11 @@ export class Git {
   private async remoteHasHead(dir: string, branch: string): Promise<boolean> {
     try {
       const head = (await this.git(dir, 'rev-parse HEAD')).trim();
-      const listed = await this.git(dir, `ls-remote origin ${posixQuote(`refs/heads/${branch}`)}`, 60_000);
+      const listed = await this.git(
+        dir,
+        `ls-remote origin ${posixQuote(`refs/heads/${branch}`)}`,
+        60_000
+      );
       const sha = listed.trim().split(/\s+/)[0] ?? '';
       return /^[0-9a-f]{40}$/i.test(head) && sha.toLowerCase() === head.toLowerCase();
     } catch {
