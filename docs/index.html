@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mvpfy by Feature1 — The open-source IDE for product managers</title>
 <meta name="description" content="mvpfy by Feature1: the free, open-source IDE for product managers — run your existing product, change it in plain words, ship pull requests. mvpfy Cloud is the software factory for your team, $5 per runner-hour.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0A0B">
 <link rel="canonical" href="https://mvpfy.ai/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
@@ -197,1522 +199,1483 @@
 }
 </script>
 
-<script>
-  /* Before first paint: the theme the visitor chose last time, dark otherwise. */
-  try {
-    var t = localStorage.getItem('mvpfy-site-theme');
-    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-  } catch (e) {}
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&text=MVPFY&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-  /* ── Hero ── */
-  .hero {
-    position: relative;
-    padding: 44px 0 0;
-    text-align: center;
+  /* Grey sky, black sand, one purple light. Every colour comes from mvpfy's own palette (tailwind.config.cjs), and the
+     product mockups reproduce the real workspace screens in IBM Plex. */
+  :root{
+    color-scheme:dark;
+    /* page level */
+    --page:#0B0A0B; --soft:#171518; --soft2:#221F24;
+    /* workspace surfaces — the app's tokens, re-cut for dark */
+    --surface:#1D1C19; --paper:#141311; --sunken:#181715; --hover:#2A2824;
+    --line:#36332E; --line2:#2A2824;
+    --ink:#F3F1ED; --ink2:#DEDAD3; --body:#B4B0A8; --muted:#8F8B83; --faint:#7D7971; --idle:#5F5B54;
+    --btn:#F3F1ED; --btn-tx:#1A1917; --btn-h:#DEDAD3;
+    --go:#5CC08E; --go-h:#7ACFA3; --go-btn:#1F7A4C; --go-bg:rgba(92,192,142,.11); --go-bg2:rgba(92,192,142,.16); --go-line:rgba(92,192,142,.38);
+    --warn-bg:rgba(226,181,102,.13); --warn-line:rgba(226,181,102,.4); --warn:#E2B566;
+    --danger:#EC7468; --red-50:rgba(236,116,104,.13);
+    --brand:#7a4aa3; --brand-tx:#BE93E6; --brand-l:#A25ED8; --brand-h:#8a58b6; --brand-d:#3e2354;
+    --brand-5:rgba(162,94,216,.07); --brand-10:rgba(162,94,216,.16);
+    --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --plex:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --plex-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --r-lg:28px; --r-md:22px;
   }
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 640px;
-    background: var(--glow);
-    pointer-events: none;
-  }
-  .hero h1 {
-    margin: 20px auto 0;
-    max-width: 900px;
-    font-size: clamp(40px, 6.2vw, 76px);
-  }
-  .hero .lede {
-    margin: 20px auto 0;
-    max-width: 700px;
-    font-size: clamp(16px, 1.45vw, 19px);
-  }
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 30px;
-  }
-  .fine {
-    margin: 16px 0 0;
-    color: var(--faint);
-    font-size: 14px;
-  }
-  .fine a {
-    color: var(--muted);
-  }
-  .tabs-row {
-    display: flex;
-    justify-content: center;
-    margin-top: 64px;
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  [id]{scroll-margin-top:100px}
+  body{background:var(--page);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+       -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  a{color:inherit;text-decoration:none}
+  p{text-wrap:pretty}
+  h1,h2,h3{text-wrap:balance}
+  .mono{font-family:var(--mono)}
+  .wrap{max-width:1240px;margin:0 auto;padding-left:24px;padding-right:24px}
+  .link{color:var(--brand-tx);text-decoration:underline;text-decoration-color:rgba(190,147,230,.35);text-underline-offset:3px}
+  .link:hover{text-decoration-color:var(--brand-tx)}
+  :is(a,button,summary):focus-visible{outline:2px solid var(--brand-tx);outline-offset:3px;border-radius:6px}
+
+  /* ── Nav: a floating black pill ── */
+  .nav{position:fixed;top:16px;left:0;right:0;z-index:30;padding:0 20px;pointer-events:none}
+  .nav .pill-bar{pointer-events:auto;max-width:1040px;margin:0 auto;height:54px;display:flex;align-items:center;gap:16px;
+       padding:0 6px 0 22px;border-radius:999px;background:#0B0A0B;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.28)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{height:29px;display:block}
+  .brand .by{font-size:13.5px;color:var(--muted);white-space:nowrap}
+  .brand .by a{color:var(--body)}
+  .brand .by a:hover{color:var(--ink)}
+  .nav .links{display:flex;gap:28px;font-size:14px;color:var(--body);margin:0 auto;white-space:nowrap}
+  .nav a:hover{color:var(--ink)}
+  .nav .btn-dark:hover{color:var(--btn-tx)}
+  .menu{display:none;position:relative;margin-left:auto}
+  .menu summary{list-style:none;cursor:pointer;height:44px;padding:0 14px;display:flex;align-items:center;font-size:14px;color:var(--ink)}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu div{position:absolute;right:0;top:56px;width:240px;padding:8px;border-radius:18px;background:#0B0A0B;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5)}
+  .menu div a{display:block;padding:11px 14px;font-size:15px;color:var(--body);border-radius:12px}
+  .menu div a:hover{background:var(--soft);color:var(--ink)}
+
+  /* ── Buttons ── */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;
+       font-size:14.5px;font-weight:500;white-space:nowrap;border:1px solid transparent;cursor:pointer;
+       transition:background .15s,border-color .15s,transform .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:16px;height:16px}
+  .btn-lg{height:50px;padding:0 24px;font-size:15px}
+  .btn-ink{background:#0B0A0B;color:#fff}
+  .btn-ink:hover{background:#262329}
+  .btn-glass{border-color:rgba(255,255,255,.5);color:#fff}
+  .btn-glass:hover{background:rgba(255,255,255,.14)}
+  .btn-line{border-color:var(--line);color:var(--ink)}
+  .btn-line:hover{border-color:var(--faint);background:var(--soft)}
+  .btn-dark{background:var(--btn);color:var(--btn-tx)}
+  .btn-dark:hover{background:var(--btn-h)}
+  .cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+
+  /* ── Hero: grey sky, the product rising behind black dunes ── */
+  .hero{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:clamp(108px,17.2vh,176px) 24px 0;
+        background:linear-gradient(180deg,#5B5862 0,#66636D 420px,#8E8A96 860px,#9C98A4 1000px)}
+  .hero .who{display:inline-flex;align-items:center;gap:8px;padding:3px 11px 3px 3px;border-radius:8px;font-size:12.5px;line-height:1.4;color:#fff;
+       background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 46%,rgba(255,255,255,.03) 54%,rgba(255,255,255,.12));
+       -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2),0 8px 22px rgba(12,9,14,.2)}
+  .hero .who i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:linear-gradient(180deg,#fff,rgba(255,255,255,.76));color:#1A1917;font-style:normal;font-size:10px;font-weight:600}
+  .hero h1{--line:clamp(40px,min(5.2vw,10.8vh),90px);font-size:calc(var(--line)*1.08);font-weight:400;letter-spacing:-.022em;line-height:calc(var(--line)*1.09);color:#fff;margin-top:clamp(22px,4.5vh,44px)}
+  .hero h1 > [aria-hidden] > span{display:block}
+  .hero .sub{max-width:640px;margin:clamp(20px,4.5vh,42px) auto 0;font-size:18px;line-height:1.55;color:rgba(255,255,255,.9)}
+  .hero .cta{justify-content:center;margin-top:clamp(28px,5.8vh,56px)}
+  .hero .cta .btn{height:46px;padding:0 22px}
+  .device{position:relative;border-radius:24px;padding:12px;background:#0B0A0B;
+          box-shadow:0 0 0 1px #3a373e,0 0 0 2px #17151a,0 40px 90px rgba(20,16,24,.45)}
+  .device .fit{border-radius:13px}
+  .device .app{border-radius:0;box-shadow:none}
+
+  /* Purple light falling across the workspace glass */
+  .lit .app{background:
+      radial-gradient(46% 62% at 92% 2%,rgba(176,110,232,.72),transparent 72%),
+      radial-gradient(44% 52% at 66% 30%,rgba(122,74,163,.55),transparent 74%),
+      radial-gradient(46% 50% at 4% 96%,rgba(98,56,131,.5),transparent 72%),#121014}
+  .lit .topbar,.lit .tabs{background:rgba(16,13,18,.34);border-color:rgba(255,255,255,.1)}
+  .lit .app .card{background:rgba(22,18,25,.7);border-color:rgba(255,255,255,.11)}
+  .lit .app .bs,.lit .app .runpill,.lit .app .proj,.lit .app .kv .cp,.lit .app .envr .i{background:rgba(14,11,16,.5);border-color:rgba(255,255,255,.14)}
+  .lit .topbar .f1,.lit .topbar .gh,.lit .tabs span:not(.on),.lit .bh .bt > span:not(.bs){color:#D9D3DF !important}
+  .lit .tabs span.on{background:#F3F1ED;color:#1A1917}
+
+  /* Scales a fixed-width app screen down to fit, so it keeps true proportions. */
+  .fit{position:relative;overflow:hidden}
+  .fit > .scr{width:1180px;transform-origin:top left}
+
+  /* ═══ Real mvpfy workspace (mirrors src/views/*.tsx) ═══ */
+  .app{font-family:var(--plex);color:var(--ink);font-size:13px;line-height:1.5;background:var(--paper);text-align:left;
+       border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08)}
+  .app.boxed{border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+  .app *{font-family:inherit}
+  .app .m{font-family:var(--plex-mono)}
+  .app .lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  .app .card{border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:0 2px 8px -4px rgba(0,0,0,.5)}
+  .app .bp{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--btn);color:var(--btn-tx);font-size:13px;font-weight:500;white-space:nowrap}
+  .app .bs{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--body);font-size:13px;white-space:nowrap}
+  .app .lk{color:var(--go)}
+  .app .dot{display:inline-block;border-radius:50%;flex-shrink:0}
+  .app .pulse{animation:pdot 2.4s ease-in-out infinite}
+  @keyframes pdot{0%,100%{opacity:1}50%{opacity:.35}}
+  .app .chipx{border-radius:999px;padding:2px 8px;font-size:11px;white-space:nowrap}
+  .c-done{background:var(--go-bg);color:var(--go)} .c-test{background:var(--warn-bg);color:var(--warn)}
+  .c-code{background:var(--paper);color:var(--body)} .c-todo{background:var(--paper);color:var(--muted)}
+  .c-block{background:var(--red-50);color:var(--danger)}
+
+  .titlebar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#24221F;border-bottom:1px solid var(--line)}
+  .titlebar span{width:11px;height:11px;border-radius:50%;background:#3E3B36}
+  .titlebar b{margin:0 auto;font-weight:500;font-size:11.5px;color:var(--muted);transform:translateX(-24px)}
+
+  .topbar{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .topbar .lg{display:flex;align-items:center;gap:12px;border-right:1px solid var(--line);padding-right:16px}
+  .topbar .lg img{height:24px}
+  .topbar .lg small{font-size:11px;letter-spacing:.02em;color:var(--muted)}
+  .proj{display:flex;align-items:center;gap:8px;height:32px;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:0 10px;font-size:13px;font-weight:500}
+  .proj .car{font-size:10px;color:var(--muted)}
+  .topbar .r{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .topbar .f1{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-right:8px}
+  .topbar .gh{height:36px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--body);display:inline-flex;align-items:center}
+
+  .tabs{display:flex;align-items:center;gap:4px;min-height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .tabs span{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:8px;font-size:13px;color:var(--muted)}
+  .tabs span.on{background:var(--brand-10);color:var(--brand-tx);font-weight:600}
+  .tabs svg{width:17px;height:17px;flex-shrink:0}
+
+  .pane{padding:28px 24px 34px;max-width:1168px;margin:0 auto}
+  .ov-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+  .ov-head h1{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+  .ov-head .path{font-family:var(--plex-mono);font-size:12px;color:var(--muted);margin-top:2px}
+  .ov-head .bt{display:flex;gap:8px}
+  .ov-grid{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:20px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:20px}
+  .env-top{display:flex;align-items:flex-start;gap:12px 16px;padding:18px 20px;background:var(--go-bg)}
+  .env-top h2{font-size:15px;font-weight:600}
+  .env-top p{font-size:13px;color:var(--body);margin-top:2px}
+  .runpill{margin-top:6px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 8px;font-size:11.5px;background:var(--surface);color:var(--muted)}
+  .env-bt{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:360px}
+  .bgo{display:inline-flex;align-items:center;height:34px;border-radius:6px;background:var(--go-btn);color:#fff;padding:0 14px;font-size:13px;font-weight:500;white-space:nowrap}
+  .ports{display:flex;align-items:flex-end;gap:24px;border-top:1px solid var(--line);padding:14px 20px}
+  .ports .v{font-family:var(--plex-mono);font-size:13px}
+  .ch{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:14px 20px}
+  .ch .s{font-size:11px;color:var(--faint)}
+  .rd{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);padding:12px 20px}
+  .feat-t{display:flex;align-items:center;gap:8px;padding:12px 20px 0;font-size:13px;font-weight:500}
+  .feat-t .m{font-size:10.5px;font-weight:400;color:var(--faint)}
+  .story-rows{padding:0 20px 8px}
+  .story-rows div{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
+  .story-rows div:first-child{border-top:0}
+  .story-rows .id{font-family:var(--plex-mono);font-size:12px;color:var(--muted)}
+  .story-rows .t{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .story-rows .pr{font-family:var(--plex-mono);font-size:10.5px;color:var(--go)}
+  .side{padding:16px 18px}
+  .side .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .kv{display:flex;align-items:center;gap:8px;margin-top:9px}
+  .kv .k{width:62px;font-size:11.5px;color:var(--muted)}
+  .kv .v{flex:1;font-family:var(--plex-mono);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kv .cp{height:22px;border-radius:5px;border:1px solid var(--line);background:var(--paper);padding:0 8px;font-size:11px;color:var(--body);display:inline-flex;align-items:center}
+  .repo + .repo{margin-top:10px}
+  .repo b{font-size:13px;font-weight:500;display:block}
+  .repo small{font-family:var(--plex-mono);font-size:11.5px;color:var(--muted)}
+  .envr{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .envr .k{width:110px;font-family:var(--plex-mono);font-size:11px;color:var(--muted)}
+  .envr .i{height:26px;flex:1;border-radius:5px;border:1px solid var(--line);background:var(--surface);padding:0 8px;font-family:var(--plex-mono);font-size:11.5px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+  .env-foot{margin-top:12px;border-top:1px solid var(--line2);padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+
+  /* Plan board */
+  .tb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:24px}
+  .pill{display:inline-flex;align-items:center;gap:6px;height:28px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 12px;font-size:12px;color:var(--body);white-space:nowrap}
+  .pill .m{font-size:10px;color:var(--faint)}
+  .pill.sel{border-color:var(--btn);background:var(--btn);color:var(--btn-tx)}
+  .pill.sel .m{color:rgba(26,25,23,.6)}
+  .pill.dash{border-style:dashed}
+  .bh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+  .bh h1{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .bh p{font-size:13px;color:var(--body);margin-top:2px}
+  .bh .bt{display:flex;gap:8px;align-items:center}
+  .bh .bt > *{height:32px;padding:0 12px}
+  .lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+  .lane{min-height:220px;border-radius:10px;border:1px solid var(--line);background:var(--sunken);padding:10px}
+  .lane-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin-bottom:8px}
+  .lane-h .m{font-size:10.5px;color:var(--faint)}
+  .lane .stack2{display:flex;flex-direction:column;gap:8px}
+  .sc{border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:12px}
+  .sc.run{border-color:var(--go)}
+  .sc .r1{display:flex;align-items:center}
+  .sc .r1 .id{font-family:var(--plex-mono);font-size:10.5px;color:var(--muted)}
+  .sc .r1 .sz{margin-left:auto;border-radius:999px;background:var(--paper);padding:1px 6px;font-family:var(--plex-mono);font-size:10px;color:var(--muted)}
+  .sc .tt{margin-top:4px;font-size:13px;font-weight:500;line-height:1.35}
+  .sc .oc{margin-top:2px;font-size:11.5px;line-height:1.35;color:var(--body)}
+  .sc .ac{margin-top:6px;font-family:var(--plex-mono);font-size:10px;color:var(--faint)}
+  .sc .prl{margin-top:6px;display:block;font-family:var(--plex-mono);font-size:10.5px;color:var(--go);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sc .imp{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--go)}
+  .sc .imp u{text-underline-offset:2px}
+  .sc .two{margin-top:8px;display:flex;gap:6px}
+  .sc .two > *{height:24px;flex:1;font-size:11px}
+  .sc .dn{border-radius:6px;background:var(--go-btn);color:#fff;font-weight:500;display:inline-flex;align-items:center;justify-content:center}
+  .sc .sm{margin-top:6px;font-size:10.5px;color:var(--muted)}
+  .sc .fb{margin-top:6px;border-radius:6px;background:var(--warn-bg);padding:4px 8px;font-size:10.5px;color:var(--warn)}
+
+  /* PRD review */
+
+  /* App tab */
+  .appv{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:560px}
+  .web{padding:16px;display:flex;flex-direction:column;min-width:0}
+  .url{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;color:var(--muted)}
+  .url .m{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:11.5px;color:var(--body)}
+  .site{flex:1;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;display:flex}
+  .site nav{width:170px;background:var(--sunken);border-right:1px solid var(--line2);padding:16px 12px;font-size:12px;color:var(--body)}
+  .site nav b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:16px}
+  .site nav span{display:block;padding:6px 8px;border-radius:6px}
+  .site nav span.on{background:var(--paper);color:var(--ink);font-weight:500}
+  .site main{flex:1;padding:20px 22px;min-width:0}
+  .site h4{font-size:17px;font-weight:600}
+  .site .row{display:grid;grid-template-columns:90px 1fr 90px 92px 120px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--body)}
+  .site .row.h{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-top:0;margin-top:14px}
+  .site .row .m{font-size:11.5px;color:var(--ink)}
+  .site .new{display:inline-flex;align-items:center;gap:5px;height:24px;border-radius:6px;border:1px dashed var(--go);background:var(--go-bg);color:var(--go);font-size:11px;padding:0 8px;white-space:nowrap}
+  .chat{border-left:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column}
+  .chat .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .chat .msgs{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .chat .me{margin-left:32px;border-radius:8px;background:var(--sunken);padding:8px 12px;font-size:13px}
+  .chat .ai{font-size:13px;color:var(--body);display:flex;gap:8px}
+  .chat .ai .dot{margin-top:7px}
+  .chat .done{border:1px solid var(--go-line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--body)}
+  .chat .done b{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);font-weight:600;margin-bottom:4px}
+  .chat .done .bt{display:flex;gap:6px;margin-top:10px}
+  .chat .done .bt > *{height:26px;padding:0 10px;font-size:12px}
+  .chat .comp{border-top:1px solid var(--line);padding:12px}
+  .chat .ta{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 12px;height:66px;font-size:13px;color:var(--faint)}
+  .chat .cf{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--faint)}
+  .chat .cf .bp{height:28px;padding:0 12px;font-size:12.5px}
+
+  /* Readiness (ReadinessPanel.tsx) */
+  .rv-card{overflow:hidden}
+  .rv-top{display:flex;align-items:flex-start;gap:12px;padding:18px 20px}
+  .rv-top h2{font-size:15px;font-weight:600}
+  .rv-top p{font-size:13px;color:var(--body);margin-top:2px}
+  .rv-top .bs{margin-left:auto;height:34px;padding:0 14px}
+  .rv-foot{display:flex;align-items:flex-end;gap:24px;border-top:1px solid var(--line);padding:14px 20px}
+  .rv-foot .v{font-family:var(--plex-mono);font-size:13px}
+  .rv-foot .sep{border-left:1px solid var(--line);padding-left:24px}
+  .rv-foot .nt{margin-left:auto;font-size:11px;color:var(--faint)}
+  .area{margin-top:16px}
+  .area .ch .s{margin-left:0}
+  .fd{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-top:1px solid var(--line2)}
+  .ch + .fd{border-top:0}
+  .fd .x{flex:1;min-width:0}
+  .fd b{font-size:13px;font-weight:500;display:block}
+  .fd p{margin-top:4px;font-size:12.5px;line-height:1.6;color:var(--body)}
+  .fd .fx{font-size:12.5px;margin-top:2px}
+  .fd .fx span{color:var(--muted)}
+  .fd .acts{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .fd .acts .bp{height:24px;padding:0 10px;font-size:11.5px}
+
+  /* ── Sections ── */
+  main > section{padding-top:150px}
+  .h2{font-size:clamp(33px,3.7vw,52px);font-weight:400;letter-spacing:-.025em;line-height:1.12}
+  .lede{font-size:16.5px;color:var(--body);line-height:1.6}
+  .sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:baseline}
+  .sec .lab{font-size:14.5px;color:var(--muted)}
+
+  /* Statement + figures */
+  main > .say{padding-top:70px}
+  .say .aside{margin:32px 0 0 auto;width:50%;color:var(--body);font-size:16px}
+  .figs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:110px}
+  .figs div{border-left:1px solid var(--line);padding:2px 24px 4px 20px}
+  .figs dt{font-size:14.5px;color:var(--body);min-height:46px;max-width:230px;line-height:1.45}
+  .figs dd{font-size:clamp(56px,6.4vw,88px);letter-spacing:-.05em;line-height:1;margin-top:18px}
+
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:80px;list-style:none}
+  .steps li{border-left:1px solid var(--line);padding:2px 34px 6px 20px}
+  .steps h3,.tile h3{font-size:22px;font-weight:400;letter-spacing:-.02em;line-height:1.3}
+  .steps p{font-size:15.5px;color:var(--body);margin-top:14px}
+  .steps .mono{font-size:14px;color:var(--ink)}
+
+  /* Tour */
+  .tour-frame{margin-top:36px;border-radius:24px;padding:32px;background:linear-gradient(170deg,#7D7986,#48444F 60%,#29262D)}
+
+  /* What's inside: two lit tiles around four quiet ones */
+  .tiles{display:grid;grid-template-columns:1.15fr 1fr 1fr 1.15fr;grid-template-rows:auto auto;gap:14px;margin-top:80px}
+  .tile{border-radius:20px;background:var(--soft);padding:26px;display:flex;flex-direction:column}
+  .tile p{font-size:15px;color:var(--body);margin-top:10px;line-height:1.55}
+  .tile svg{width:22px;height:22px;color:var(--ink);margin-bottom:40px}
+  .tile.glow{grid-row:span 2;justify-content:flex-end;min-height:480px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .tile.glow p{color:#EDE6F3}
+  .tile.glow svg{margin-bottom:auto}
+  .tile.glow a{text-decoration:underline;text-underline-offset:3px}
+  .g1{grid-column:1;grid-row:1/span 2;background:radial-gradient(85% 30% at 8% 24%,#0E0811,transparent 100%),radial-gradient(60% 30% at 92% 42%,#B677EA,transparent 100%),radial-gradient(90% 40% at 20% 56%,#8A4FBD,transparent 100%),linear-gradient(180deg,#5A3380,#2A1739 78%)}
+  .g2{grid-column:4;grid-row:1/span 2;background:radial-gradient(80% 26% at 98% 40%,#0E0811,transparent 100%),radial-gradient(70% 30% at 12% 20%,#A25ED8,transparent 100%),radial-gradient(80% 34% at 62% 62%,#6C3F92,transparent 100%),linear-gradient(180deg,#3e2354,#1d1027 80%)}
+
+  .split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:64px;align-items:center}
+  .split .lede{margin-top:22px}
+  .split .tour-frame{margin-top:0;padding:26px}
+  .split .app .card{background:#141216}
+
+  .tablewrap{margin-top:72px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:16px;min-width:720px;text-align:left}
+  th,td{padding:20px 20px 20px 0;border-bottom:1px solid var(--line2);vertical-align:top;font-weight:400}
+  thead th{font-size:15px;color:var(--body);border-color:var(--line)}
+  thead th.us{color:var(--ink);font-weight:500}
+  tbody th{color:var(--muted);white-space:nowrap}
+  tbody td{color:var(--body)}
+  tbody td.us{color:var(--ink)}
+  .tablenote{margin-top:32px;font-size:16.5px;color:var(--body)}
+
+  .faq details{border-bottom:1px solid var(--line2)}
+  .faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:16px;padding:22px 0;font-size:18px}
+  .faq details:first-child summary{padding-top:0}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"";margin-left:auto;flex-shrink:0;width:14px;height:14px;
+      background:linear-gradient(var(--body),var(--body)) center/14px 1.5px no-repeat,linear-gradient(var(--body),var(--body)) center/1.5px 14px no-repeat;transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(45deg)}
+  .faq details p{font-size:16px;color:var(--body);padding-bottom:26px;line-height:1.65;max-width:660px}
+  .faq a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+  .oss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:64px;align-items:center}
+  .oss .lede{margin-top:20px}
+  /* Same dark log panel the app uses (LogPanel.tsx). */
+  .term{background:var(--soft);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+  .term .t-top{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.1);font-family:var(--plex);font-size:13px;color:var(--body)}
+  .term pre{font-family:var(--plex-mono);font-size:13.5px;line-height:1.9;padding:16px 16px 20px;color:var(--ink);overflow-x:auto}
+  .term .p{color:var(--brand-tx)}
+  .family{margin-top:110px;border-top:1px solid var(--line);padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:center;gap:24px}
+  .family .mark{font-family:var(--mono);font-size:24px;letter-spacing:-.02em}
+  .family p{color:var(--body);font-size:16px;max-width:560px}
+  .family p b{color:var(--ink);font-weight:500}
+
+  /* Closing: the same dunes again */
+  main > .fin{position:relative;overflow:hidden;margin-top:150px;padding:120px 24px 0;text-align:center;overflow:clip;
+       background:linear-gradient(180deg,#5B5862,#8E8A96 70%)}
+  .fin .h2{font-size:clamp(40px,5.2vw,72px);color:#fff}
+  .fin .lede{margin-top:18px;color:rgba(255,255,255,.92)}
+  .fin .cta{justify-content:center}
+
+  footer{padding:26px 0 40px;font-size:14px;color:var(--body)}
+  footer .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  footer .right{margin-left:auto;display:flex;gap:26px}
+  footer a:hover{color:var(--ink)}
+
+  @media (prefers-reduced-motion:reduce){
+    .app .pulse{animation:none}
+    html{scroll-behavior:auto}
   }
 
-  /* ── The app, drawn in HTML ── */
-  .frame {
-    margin: 28px auto 0;
-    max-width: 1180px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--paper);
-    box-shadow: var(--shadow-frame);
-    overflow: hidden;
-    text-align: left;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .frame-body {
-    display: grid;
-    grid-template-columns: 228px 1fr;
-    height: 500px;
-  }
-  .f-side {
-    display: flex;
-    flex-direction: column;
-    border-right: 1px solid var(--line);
-    background: var(--chrome);
-  }
-  .f-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 48px;
-    padding: 0 16px;
-  }
-  .f-brand .dots {
-    display: flex;
-    gap: 6px;
-    margin-right: 6px;
-  }
-  .f-brand .dots i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--line-strong);
-  }
-  .f-brand img {
-    height: 18px;
-    width: auto;
-  }
-  .f-label {
-    display: flex;
-    justify-content: space-between;
-    padding: 12px 16px 6px;
-    color: var(--muted);
-    font-size: 11.5px;
-    font-weight: 500;
-  }
-  .f-proj {
-    margin: 2px 8px;
-    padding: 8px 10px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    color: var(--body);
-  }
-  .f-proj.on {
-    border-color: var(--line-strong);
-    background: var(--raised);
-    color: var(--ink);
-  }
-  .f-proj .row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 500;
-  }
-  .f-proj .row .icon {
-    width: 14px;
-    height: 14px;
-    color: var(--muted);
-  }
-  .f-proj .port {
-    margin-left: auto;
-    font: 500 10.5px var(--mono);
-    color: var(--go);
-  }
-  .f-proj .port.err {
-    color: var(--danger);
-  }
-  .f-proj .sub {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 6px 0 0 22px;
-    color: var(--muted);
-    font-size: 11.5px;
-  }
-  .spin {
-    width: 11px;
-    height: 11px;
-    color: var(--work);
-    animation: spin 1.1s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  .f-side .foot {
-    margin-top: auto;
-    border-top: 1px solid var(--line);
-    padding: 8px;
-  }
-  .f-side .foot div {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 10px;
-    color: var(--body);
-    font-size: 12.5px;
-  }
-  .f-side .foot .icon {
-    width: 14px;
-    height: 14px;
-    color: var(--muted);
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--go);
-    flex: none;
-  }
-  .f-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .f-tabs {
-    display: flex;
-    height: 44px;
-    border-bottom: 1px solid var(--line);
-    background: var(--chrome);
-  }
-  .f-tabs span {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 16px;
-    border-right: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 12.5px;
-  }
-  .f-tabs span .icon {
-    width: 14px;
-    height: 14px;
-  }
-  .f-tabs span.on {
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .f-tabs span.on::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 1px;
-    background: var(--paper);
-  }
-  .f-panel {
-    flex: 1;
-    min-height: 0;
-    padding: 22px 24px;
-    overflow: hidden;
-  }
-  .f-panel[hidden] {
-    display: none;
-  }
-  .f-status {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    height: 28px;
-    padding: 0 12px;
-    border-top: 1px solid var(--line);
-    background: var(--chrome);
-    color: var(--muted);
-    font: 11px var(--mono);
-  }
-  .f-status .work {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--work);
-  }
-  .f-status .v {
-    margin-left: auto;
-    color: var(--faint);
-  }
-  /* panel parts */
-  .p-card {
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-  }
-  .p-up {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 18px 20px;
-  }
-  .p-up h4,
-  .p-login h4 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .p-up p {
-    margin: 2px 0 0;
-    color: var(--body);
-  }
-  .p-up .dot {
-    margin-top: 7px;
-    box-shadow: 0 0 0 4px var(--go-bg);
-  }
-  .p-up .open {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 12px;
-    border-radius: 6px;
-    background: var(--ink);
-    color: var(--onink);
-    font-size: 12.5px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .p-ports {
-    display: flex;
-    gap: 36px;
-    padding: 14px 20px;
-    border-top: 1px solid var(--line-subtle);
-  }
-  .p-ports b {
-    display: block;
-    color: var(--muted);
-    font-size: 11.5px;
-    font-weight: 500;
-  }
-  .p-ports span {
-    font: 500 13px var(--mono);
-  }
-  .p-grid {
-    display: grid;
-    grid-template-columns: 1fr 260px;
-    gap: 16px;
-  }
-  .p-login {
-    padding: 16px 18px;
-  }
-  .p-login .kv {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-    font-size: 12px;
-  }
-  .p-login .kv span:first-child {
-    width: 62px;
-    color: var(--muted);
-  }
-  .p-login .kv span:nth-child(2) {
-    font-family: var(--mono);
-  }
-  .p-ask {
-    margin-top: 16px;
-    padding: 16px 18px;
-  }
-  .p-ask .box {
-    margin-top: 10px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--sunken);
-    color: var(--body);
-  }
-  .caret {
-    display: inline-block;
-    width: 1.5px;
-    height: 15px;
-    margin-left: 2px;
-    vertical-align: -2px;
-    background: var(--ink);
-    animation: blink 1.1s steps(1) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  /* Change: chat + browser */
-  .p-split {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 16px;
-    height: 100%;
-  }
-  .p-chat {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .bubble {
-    align-self: flex-end;
-    max-width: 92%;
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--raised);
-    color: var(--ink);
-  }
-  .worked {
-    color: var(--muted);
-    font-size: 12px;
-  }
-  .reply {
-    color: var(--body);
-  }
-  .composer {
-    margin-top: auto;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--faint);
-  }
-  .browser {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #ffffff;
-    color: #18181b;
-  }
-  .browser .bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 38px;
-    padding: 0 12px;
-    background: var(--chrome);
-    border-bottom: 1px solid var(--line);
-  }
-  .browser .url {
-    flex: 1;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: var(--sunken);
-    color: var(--body);
-    font: 12px var(--mono);
-  }
-  .browser .page {
-    padding: 22px 24px;
-  }
-  .browser .page small {
-    color: #71717a;
-    letter-spacing: 0.08em;
-    font-size: 10.5px;
-  }
-  .browser .page h5 {
-    margin: 4px 0 14px;
-    font-size: 18px;
-    letter-spacing: -0.02em;
-  }
-  .inv {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 0;
-    border-top: 1px solid #f0f0f2;
-    font-size: 12.5px;
-  }
-  .inv .pdf {
-    padding: 3px 10px;
-    border-radius: 6px;
-    background: #18181b;
-    color: #fafafa;
-    font-size: 11.5px;
-    box-shadow: 0 0 0 3px rgb(63 208 139 / 0.45);
-  }
-  /* Plan: board */
-  .board {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    height: 100%;
-  }
-  .lane {
-    padding: 10px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--surface) 60%, transparent);
-  }
-  .lane > b {
-    display: flex;
-    justify-content: space-between;
-    margin: 0 2px 10px;
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 500;
-  }
-  .lane > b i {
-    font: 11px var(--mono);
-    font-style: normal;
-    color: var(--faint);
-  }
-  .story {
-    margin-bottom: 8px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-  }
-  .story code {
-    font: 10.5px var(--mono);
-    color: var(--muted);
-  }
-  .story p {
-    margin: 2px 0 0;
-    color: var(--ink);
-    font-size: 12.5px;
-    line-height: 1.4;
-  }
-  .story .meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    color: var(--muted);
-    font-size: 11px;
-  }
-  .story .meta.go {
-    color: var(--go);
-  }
-  /* Ship: log */
-  .log {
-    height: 100%;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--sunken);
-    overflow: hidden;
-  }
-  .log .head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--line);
-    background: var(--chrome);
-    font-size: 12.5px;
-  }
-  .log .head .icon {
-    width: 14px;
-    height: 14px;
-    color: var(--go);
-  }
-  .log .head em {
-    font: normal 11.5px var(--mono);
-    color: var(--go);
-  }
-  .log pre {
-    margin: 0;
-    padding: 14px 16px;
-    color: var(--body);
-    font: 12px/1.75 var(--mono);
-    white-space: pre-wrap;
-  }
-  .log pre b {
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .log pre .ok {
-    color: var(--go);
-  }
-  @media (max-width: 900px) {
-    .frame-body {
-      grid-template-columns: 1fr;
-      height: auto;
-    }
-    .f-side {
-      display: none;
-    }
-    .p-grid,
-    .p-split {
-      grid-template-columns: 1fr;
-    }
-    .board {
-      grid-template-columns: 1fr 1fr;
-    }
-    .f-panel {
-      min-height: 420px;
-    }
-    .p-up {
-      flex-wrap: wrap;
-    }
-    .p-up > div {
-      flex: 1 1 220px;
-    }
-    .p-up .open {
-      margin-left: 18px;
-    }
-    .f-status {
-      white-space: nowrap;
-    }
-    .f-status .addr,
-    .f-status .v {
-      display: none;
-    }
-    .p-ports {
-      flex-wrap: wrap;
-      gap: 12px 28px;
-    }
-    .f-tabs {
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .f-tabs span {
-      flex: none;
+  @media(max-width:1080px){
+    .nav .links,.nav .txt{display:none}
+    .menu{display:block}
+    .tiles{grid-template-columns:1fr 1fr}
+    .tile.glow{grid-row:auto;grid-column:auto;min-height:340px}
+    .g2{order:-1}
+    .g1{order:-2}
+    .split,.oss{grid-template-columns:1fr;gap:48px}
+    .split .tour-frame .fit{max-width:640px;margin:0 auto}
+  }
+  @media(max-width:700px){
+    main > section{padding-top:100px}
+    .wrap{padding-left:20px;padding-right:20px}
+    .nav{top:10px;padding:0 10px}
+    .nav .pill-bar{height:56px;padding:0 6px 0 18px;gap:4px}
+    .brand .by{display:none}
+    .menu{position:static}
+    .menu div{left:0;right:0;top:64px;width:auto}
+    .nav .pill-bar{position:relative}
+    .hero{padding:92px 20px 0}
+    .hero .sub{font-size:16.5px}
+    .hero .cta{flex-direction:column}
+    .sec{grid-template-columns:1fr;gap:16px}
+    main > .say{padding-top:40px}
+    .say .aside{width:auto;margin-top:24px}
+    .figs,.steps{grid-template-columns:1fr;gap:44px;margin-top:64px}
+    .figs dt{min-height:0;max-width:none}
+    .figs dd{margin-top:10px}
+    .tour-frame,.split .tour-frame{padding:12px;border-radius:18px;overflow-x:auto}
+    .tour-frame .fit{min-width:760px}
+    .split .tour-frame .fit{min-width:520px}
+    .tiles{grid-template-columns:1fr;margin-top:56px}
+    .tile svg{margin-bottom:28px}
+    .family{grid-template-columns:1fr;margin-top:80px}
+    .family .btn{justify-self:start}
+    main > .fin{margin-top:100px;padding-top:90px}
+    .fin .cta{flex-direction:column}
+    footer .right{margin-left:0;width:100%;flex-wrap:wrap}
+  }
+
+  /* ── Hero scene: far dunes, haze, the screen, a sharp ridge, a blurred one near the lens ── */
+  .scene{--sand:clamp(340px,27vw,500px);--show:calc(min(1040px,100vw - 48px)*.41);
+         position:relative;z-index:0;margin:clamp(76px,9.2vh,88px) -24px 0;height:calc(var(--show) + var(--sand)*.495)}
+  .rise{position:absolute;z-index:1;left:50%;top:0;width:min(1040px,100% - 48px);margin-left:calc(min(1040px,100% - 48px)/-2);
+        height:calc(var(--show) + var(--sand)*.42);overflow:hidden;padding:2px 2px 0;border-radius:26px 26px 0 0}
+  .sand{position:absolute;left:50%;width:max(100%,1200px);max-width:none;height:calc(var(--sand)*.82);
+        top:calc(var(--show) - var(--sand)*.31);margin-left:calc(max(100%,1200px)/-2);pointer-events:none}
+  .sand.far{z-index:0;top:calc(var(--show) - var(--sand)*.40)}
+  .sand.mid{z-index:3}
+  .sand.near{z-index:4}
+  .haze{position:absolute;z-index:2;left:0;right:0;top:calc(var(--show) - var(--sand)*.34);height:calc(var(--sand)*.5);pointer-events:none;
+        background:linear-gradient(180deg,rgba(146,142,154,0),rgba(146,142,154,.09) 55%,rgba(146,142,154,.09))}
+  /* Closing scene: the name stands between the far dunes and the sharp ridge, its base in the sand */
+  .fin .scene{--fs:min(26vw,350px);--base:.13;--show:calc(var(--fs)*.71 - var(--sand)*var(--base) + 84px);margin-top:0}
+  .word .w-in:first-child{margin-left:-.09em}
+  .word{position:absolute;z-index:1;left:0;right:0;top:calc(var(--show) + var(--sand)*var(--base) - var(--fs)*.71);height:calc(var(--fs)*.71);
+        display:flex;align-items:center;justify-content:center;font-size:var(--fs);line-height:1;font-weight:500;letter-spacing:-.02em;font-kerning:none;white-space:nowrap;
+        color:#F6F5F7;pointer-events:none;user-select:none}
+
+  /* ── Walkthrough: the workspace, straight on, used by a moving pointer ── */
+  .demo{padding:112px 24px 72px;
+        background:radial-gradient(70% 80% at 78% 18%,#8D8996,transparent 75%),linear-gradient(115deg,#3B3840,#6B6774 60%,#56535E)}
+  .demo .in{width:min(1160px,100%);margin:0 auto}
+  .demo-head{display:grid;grid-template-columns:auto minmax(0,420px);justify-content:space-between;gap:40px;align-items:end;margin-bottom:30px}
+  .demo-head h2{font-size:clamp(30px,3.1vw,44px);font-weight:400;letter-spacing:-.025em;line-height:1.12;color:#fff}
+  .demo-head p{font-size:16px;line-height:1.55;color:#fff;min-height:3.1em}
+  .demo .device{box-shadow:0 0 0 1px #3a373e,0 50px 100px rgba(12,9,14,.45)}
+  .demo-stage{position:relative}
+  .demo-view{overflow:hidden;border-radius:13px}
+  .demo-view .fit{border-radius:0;transition:transform .8s cubic-bezier(.45,.05,.2,1)}
+  .demo .app{height:596px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .demo .app > .topbar,.demo .app > .tabs,.demo .app > .dock{flex:none}
+  .demo .view{display:none;flex:1;min-height:0;overflow:hidden}
+  .demo .view.on{display:block;animation:viewin .32s ease-out}
+  @keyframes viewin{from{opacity:0;transform:translateY(6px)}}
+  .demo .view .pane{width:100%}
+  .demo .view .appv{height:100%}
+  .demo .tabs span,.demo .bs,.demo .bp,.demo .dn,.demo .lk{transition:transform .14s,background-color .14s,box-shadow .14s}
+  .demo .hov{box-shadow:0 0 0 2px rgba(255,255,255,.34)}
+  .demo .lk.hov{box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+  .demo .hit{transform:scale(.95)}
+  .demo .ta.focus{border-color:#9C7BB8;color:var(--ink)}
+  .demo .ta.focus::after{content:"";display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--ink);animation:caret 1s steps(1) infinite}
+  @keyframes caret{50%{opacity:0}}
+  .demo .pop{animation:pop .36s cubic-bezier(.2,.8,.3,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}}
+  .demo .ptr{position:absolute;left:0;top:0;z-index:20;width:30px;height:30px;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+  .demo .ptr svg{display:block;width:30px;height:30px}
+  .demo .ptr i{position:absolute;left:-13px;top:-13px;width:34px;height:34px;border-radius:50%;border:2px solid #fff;opacity:0}
+  .demo .ptr.tap i{animation:tap .46s ease-out}
+  @keyframes tap{0%{opacity:.9;transform:scale(.25)}100%{opacity:0;transform:scale(1.25)}}
+  .demo-bar{display:flex;align-items:center;gap:10px;margin-top:26px}
+  .demo-steps{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .demo-steps button{font:inherit;color:#fff;background:none;border:0;cursor:pointer}
+  .demo-steps button{position:relative;min-height:48px;padding:13px 0 6px;text-align:left;font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.86)}
+  .demo-steps button::before,.demo-steps button i{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:rgba(255,255,255,.28)}
+  .demo-steps button i{background:#fff;transform:scaleX(0);transform-origin:0 50%}
+  .demo-steps button[aria-current]{color:#fff}
+  .demo-steps button:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:6px}
+
+  @media(max-width:700px){
+    .scene{--sand:310px;--show:300px;margin:36px -20px 0}
+    .rise{width:700px;margin-left:0;left:18px}
+    .rise .device{border-radius:18px;padding:9px}
+    .sand{width:1000px;margin-left:-560px}
+    .fin .scene{--base:.035;--show:calc(var(--fs)*.71 - var(--sand)*var(--base) + 60px);margin:0 -24px}
+    .fin .sand{left:auto;right:0;margin-left:0}
+    .demo{padding:96px 14px 60px}
+    .demo .in{width:100%}
+    .demo .app{height:748px}
+    .demo-head{grid-template-columns:1fr;gap:14px;padding:0 6px;margin-bottom:24px}
+    .demo .device{border-radius:18px;padding:8px}
+    .demo-view .fit{width:700px}
+    .demo-steps{gap:8px}
+    .demo-steps button{font-size:12.5px}
+  }
+  @media(min-width:701px){.nav .pill-bar .btn{height:42px}}
+
+  /* ── Motion, in the feature1.h1-icon manner: words rise from behind a mask, buttons pop, cards lift with the scroll.
+     Everything is a plain fade by default; movement is added only for visitors who have not asked for less of it. ── */
+  .w-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .w-clip{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .2em;margin:0 -.04em -.2em}
+  .w-in{display:inline-block;animation:m-fade .6s cubic-bezier(.25,1,.5,1) var(--d,0s) both}
+  .w-wait .w-in{animation-play-state:paused}
+  .nav .brand,.nav .links a,.nav .menu summary,.nav .btn,.hero .who,.hero .sub,.hero .cta .btn{animation:m-fade .5s ease-out var(--d,0s) backwards}
+  .nav .links a:nth-child(1){--d:.2s}.nav .links a:nth-child(2){--d:.27s}.nav .links a:nth-child(3){--d:.34s}
+  .nav .links a:nth-child(4){--d:.41s}.nav .links a:nth-child(5){--d:.48s}.nav .links a:nth-child(6){--d:.55s}
+  .nav .menu summary{--d:.3s}.nav .btn{--d:.55s}
+  .hero .who{--d:.35s}.hero .sub{--d:.95s}.hero .cta .btn{--d:1.1s}.hero .cta .btn + .btn{--d:1.2s}
+  .hero .rise{animation:m-fade 1s cubic-bezier(.25,1,.5,1) .95s backwards}
+  .word .w-in{animation-duration:1s}
+  /* Code, branch, running app: the work, set into the headline */
+  .h1-icons{display:inline-flex;vertical-align:.133em;margin:0 .06em}
+  .h1-icon{position:relative;display:grid;place-items:center;width:.76em;height:.76em;border-radius:50%;background:#fff;
+      box-shadow:0 0 0 .035em #fff,0 0 0 calc(.035em + 1px) rgba(12,9,14,.16),0 .1em .26em -.08em rgba(12,9,14,.5);animation:m-fade .55s cubic-bezier(.34,1.56,.64,1) var(--d,0s) backwards}
+  .h1-icon + .h1-icon{margin-left:-.2em}
+  .h1-icon:nth-child(1){z-index:3}.h1-icon:nth-child(2){z-index:2}
+  .h1-icon svg{display:block;width:.42em;height:.42em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .h1-icon:nth-child(1){color:#7A3FAE}.h1-icon:nth-child(2){color:#17151A}.h1-icon:nth-child(3){color:#1E7B4C}
+  .prog{position:fixed;z-index:40;left:0;right:0;top:0;height:2px;background:#F3F1ED;transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+
+  @keyframes m-fade{from{opacity:0}}
+  @keyframes m-word{from{opacity:0;transform:translateY(110%)}}
+  @keyframes m-rise{from{opacity:0;transform:translateY(30px)}}
+  @keyframes m-show{from{opacity:0;transform:translateY(60px)}}
+  @keyframes m-pop{from{opacity:0;transform:scale(0)}}
+  @keyframes m-ai{from{opacity:0;transform:scale(0) translateX(-.3em)}}
+  @keyframes m-up{from{opacity:0;transform:translateY(56px)}}
+  @keyframes m-zoom{from{opacity:.15;transform:scale(.86)}}
+  @keyframes m-soft{from{opacity:.15}}
+  @keyframes m-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+  @supports(animation-timeline:view()){
+    .prog{animation:m-grow linear both;animation-timeline:scroll()}
+    .sec .lab,.say .aside,.figs div,.steps li,.tile,.split .lede,.split .cta,.tablewrap,.tablenote,.faq summary,.oss .lede,.oss .cta,.term,.family,.fin .lede,.fin .cta{
+      animation:m-fade linear both;animation-timeline:view();animation-range:entry 0px entry 220px}
+    .figs div:nth-child(2),.steps li:nth-child(2),.tile:nth-child(3n+2){animation-range:entry 40px entry 270px}
+    .figs div:nth-child(3),.steps li:nth-child(3),.tile:nth-child(3n){animation-range:entry 80px entry 320px}
+    .split .tour-frame,.demo .device{animation:m-soft linear both;animation-timeline:view();animation-range:entry 0px entry 420px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .w-in{animation-name:m-word}
+    .nav .links a,.hero .who,.hero .sub{animation-name:m-rise}
+    .nav .brand,.nav .menu summary,.nav .btn,.hero .cta .btn{animation-name:m-pop;animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+    .hero .rise{animation-name:m-show}
+    .h1-icon{animation-name:m-ai}
+    @supports(animation-timeline:view()){
+      .sec .lab,.say .aside,.figs div,.steps li,.tile,.split .lede,.split .cta,.tablewrap,.tablenote,.faq summary,.oss .lede,.oss .cta,.term,.family,.fin .lede,.fin .cta{animation-name:m-up}
+      .split .tour-frame,.demo .device{animation-name:m-zoom}
     }
   }
 
-  /* ── Loop ── */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 56px;
+  /* Hover: buttons swell slightly, tiles lift their icon, answers slide open */
+  .btn{transition:background-color .16s ease,border-color .16s ease,scale .16s ease,transform .15s}
+  .tile{transition:background-color .2s ease}
+  .tile svg{transition:translate .26s cubic-bezier(.25,1,.5,1)}
+  .faq summary{transition:color .16s ease}
+  @media(hover:hover){
+    .btn:hover{scale:1.02}
+    .tile:not(.glow,.cloud):hover{background:#1F1D22}
+    .tile:hover svg{translate:0 -4px}
+    .faq summary:hover{color:#fff}
   }
-  .step {
-    padding: 28px;
-  }
-  .step .n {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--raised);
-    color: var(--muted);
-    font: 500 12px var(--mono);
-  }
-  .step h3 {
-    margin-top: 20px;
-  }
-  .step p {
-    margin: 10px 0 0;
-    color: var(--muted);
-    font-size: 15.5px;
-  }
-  @media (max-width: 900px) {
-    .steps {
-      grid-template-columns: 1fr;
-    }
+  .faq details{interpolate-size:allow-keywords}
+  .faq details::details-content{block-size:0;overflow:clip;transition:block-size .28s cubic-bezier(.25,1,.5,1),content-visibility .28s allow-discrete}
+  .faq details[open]::details-content{block-size:auto}
+  @media(prefers-reduced-motion:reduce){.btn:hover{scale:none}.tile svg,.faq details::details-content,.faq summary::after{transition:none}.tile:hover svg{translate:none}}
+
+  .demo-wrap{margin-top:150px;scroll-margin-top:0}
+
+  @media(max-width:700px){
+    .demo-wrap{margin-top:100px}
+    /* Comparison: one block per question, every product visible */
+    .tablewrap{margin-top:48px;overflow:visible}
+    table{min-width:0;font-size:15.5px}
+    table,tbody,tr,tbody th,td{display:block}
+    thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    tbody tr{padding:20px 0;border-bottom:1px solid var(--line2)}
+    tbody th,td{padding:0;border:0}
+    tbody th{margin-bottom:10px;font-size:14.5px}
+    td{display:grid;grid-template-columns:138px 1fr;gap:12px;padding:5px 0}
+    td::before{content:attr(data-l);color:var(--muted)}
+    td.us::before{color:var(--ink)}
+    /* Launch check: redrawn narrower so nothing is cut off */
+    .tour-frame,.split .tour-frame{overflow:hidden}
+    .split .tour-frame .fit{min-width:0}
+    .split .tour-frame .scr{width:400px !important}
+    .split .rv-top,.split .rv-foot{flex-wrap:wrap}
+    .split .rv-top > div{flex:1;min-width:0}
+    .split .rv-top .bs{margin-left:21px}
+    .split .rv-foot .nt{display:none}
+    .term pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    .faq{margin-top:28px}
+    footer{padding:14px 0 30px}
+    footer .wrap{gap:0 24px}
+    footer span,footer a{display:inline-flex;align-items:center;min-height:44px}
+    footer span a{margin-left:.3em}
+    .nav .brand a:first-child{padding:11px 0}
   }
 
-  /* ── Feature grid ── */
-  .feats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    margin-top: 56px;
+  /* The closing name alone has its own typeface and is lit from above, down to the lavender of the mvpfy mark */
+  .word{font-family:"Bricolage Grotesque",var(--sans);font-weight:700;letter-spacing:-.015em}
+  .word .w-in{background:linear-gradient(180deg,#fff 20%,#E6DAF1 55%,#C3A3E2 96%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .04em;margin:0 -.04em}
+  .word .w-in:last-child{margin-left:-.005em}
+  @media(max-width:700px){.hero h1{font-size:clamp(33px,10.6vw,44px)}}
+
+  /* ── mvpfy Cloud, Feature1 and tools ── */
+  .sec .lede{margin-top:22px;max-width:620px}
+  .lede a,.plan-q a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .steps.four{grid-template-columns:repeat(4,1fr)}
+  .steps.four li{padding-right:24px}
+  .steps.four h3{font-size:20px;max-width:11em}
+  .price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;margin-top:84px}
+  .price .tile{padding:32px;min-height:400px}
+  .price .tier{font-size:15px;color:var(--body)}
+  .price .amt{margin-top:auto;padding-top:56px;font-size:clamp(56px,6.4vw,88px);letter-spacing:-.05em;line-height:1;color:var(--ink)}
+  .price .amt small{font-size:20px;letter-spacing:-.01em;color:var(--body);margin-left:12px}
+  .price .tile p.is{font-size:16px;margin-top:20px;max-width:440px}
+  .price .btn{align-self:flex-start;margin-top:28px}
+  .price .cloud{position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+       background:radial-gradient(46% 60% at 100% 4%,#B677EA,transparent 100%),radial-gradient(40% 70% at 62% 0%,#0E0811,transparent 100%),radial-gradient(60% 60% at 0% 18%,#6C3F92,transparent 100%),linear-gradient(180deg,#432560,#1d1027 82%)}
+  .price .cloud .tier,.price .cloud .amt small,.price .cloud p.is{color:#EDE6F3}
+  .price .cloud .row{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap}
+  .price .terms{list-style:none;display:grid;gap:7px;font-size:15px;color:#EDE6F3}
+  .price .cloud .row .btn{margin-top:0}
+  .price .cloud .row{margin-top:28px}
+  .price .btn-line{border-color:rgba(255,255,255,.28)}
+
+  .pair{margin-top:72px;border-top:1px solid var(--line)}
+  .pair > div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:baseline;padding:30px 0;border-bottom:1px solid var(--line)}
+  .pair .k{font-size:14.5px;color:var(--muted)}
+  .pair .k b{display:block;font-family:var(--mono);font-size:20px;font-weight:400;letter-spacing:-.02em;color:var(--ink);margin-bottom:4px}
+  .pair h3{font-size:28px;font-weight:400;letter-spacing:-.022em;line-height:1.2}
+  .pair p{font-size:15.5px;color:var(--body)}
+  .pair p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+
+  .tools{list-style:none;display:flex;flex-wrap:wrap;gap:4px 0;margin-top:44px;font-size:clamp(26px,3vw,42px);letter-spacing:-.025em;line-height:1.35;color:var(--ink)}
+  .tools li:not(:last-child)::after{content:"/";color:#5B5862;margin:0 .32em}
+
+  footer.big{padding:56px 0 40px}
+  footer.big .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:40px 32px;align-items:start}
+  footer.big .about{max-width:310px;line-height:1.6}
+  footer.big .about b{color:var(--ink);font-weight:500}
+  footer.big h3{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:10px}
+  footer.big ul{list-style:none}
+  footer.big li a{display:inline-block;padding:5px 0}
+  footer.big .legal{grid-column:1/-1;margin-top:16px;color:var(--muted);font-size:13.5px}
+
+  @supports(animation-timeline:view()){
+    .sec .lede,.pair > div,.tools li{animation:m-fade linear both;animation-timeline:view();animation-range:entry 0px entry 220px}
+    .steps.four li:nth-child(4){animation-range:entry 120px entry 360px}
+    .price .cloud{animation-range:entry 40px entry 300px}
+    .tools li:nth-child(3n+2){animation-range:entry 30px entry 250px}.tools li:nth-child(3n){animation-range:entry 60px entry 280px}
   }
-  .feats.four {
-    grid-template-columns: repeat(4, 1fr);
-    margin-top: 40px;
+  @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.sec .lede,.pair > div,.tools li{animation-name:m-up}}}
+
+  @media(max-width:1080px){
+    .steps.four{grid-template-columns:1fr 1fr;gap:44px 0}
+    .pair > div{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 24px}
+    .pair p{grid-column:2}
   }
-  .feats.four .text {
-    padding: 20px 20px 22px;
-  }
-  @media (max-width: 1000px) {
-    .feats.four {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @media (max-width: 680px) {
-    .feats.four {
-      grid-template-columns: 1fr;
-    }
-  }
-  .feat {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .feat .art {
-    height: 172px;
-    padding: 18px;
-    border-bottom: 1px solid var(--line);
-    background: var(--sunken);
-    font-size: 12px;
-    overflow: hidden;
-  }
-  .feat .text {
-    padding: 22px 24px 26px;
-  }
-  .feat .text p {
-    margin: 10px 0 0;
-    color: var(--muted);
-    font-size: 15.5px;
-  }
-  .feat .text p a {
-    color: var(--body);
-  }
-  .plans {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-    margin-top: 40px;
-  }
-  .plan {
-    padding: 26px 26px 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .plan .tier {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .plan .price {
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .plan ul {
-    margin: 0;
-    padding-left: 18px;
-    color: var(--body);
-    font-size: 15px;
-    line-height: 1.6;
-  }
-  .plan .cta {
-    justify-content: flex-start;
-    margin-top: auto;
-    padding-top: 8px;
-  }
-  .mini {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
-    padding: 10px 12px;
-  }
-  .mini + .mini {
-    margin-top: 8px;
-  }
-  .mini .m {
-    font: 11.5px/1.7 var(--mono);
-    color: var(--body);
-  }
-  .mini .g {
-    color: var(--go);
-  }
-  .mini .w {
-    color: var(--work);
-  }
-  .mini .r {
-    color: var(--danger);
-  }
-  .mini .k {
-    display: inline-block;
-    min-width: 84px;
-    padding-right: 10px;
-    color: var(--muted);
-  }
-  .mini-row {
-    display: flex;
-    gap: 8px;
-  }
-  .mini-row .mini {
-    flex: 1;
-    margin-top: 0;
-  }
-  @media (max-width: 1000px) {
-    .feats {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  @media (max-width: 680px) {
-    .feats {
-      grid-template-columns: 1fr;
-    }
+  @media(max-width:700px){
+    .steps.four{grid-template-columns:1fr}
+    .price{grid-template-columns:1fr;margin-top:64px}
+    .price .tile{padding:26px;min-height:0}
+    .price .amt{padding-top:64px}
+    .price .amt small{display:block;margin:10px 0 0;font-size:18px}
+    .price .btn{align-self:stretch}
+    .price .cloud .row .btn{width:100%}
+    .pair{margin-top:48px}
+    .pair > div{grid-template-columns:1fr;gap:10px;padding:26px 0}
+    .pair p{grid-column:auto}
+    .pair h3{font-size:25px}
+    footer.big{padding:40px 0 30px}
+    footer.big .wrap{grid-template-columns:1fr 1fr;gap:32px 20px}
+    footer.big .about{grid-column:1/-1;max-width:none}
+    footer.big .about a{min-height:0;display:inline;margin:0}
+    footer.big li a{display:inline-flex;padding:0}
+    footer.big .legal{margin-top:0}
   }
 
-  /* ── Works with ── */
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    max-width: 880px;
-    margin: 44px auto 0;
+  /* ── Comparison: mvpfy stands in front as the purple card, the others sit behind as plain ones ── */
+  @media(min-width:701px){
+    .tablewrap{margin-top:44px;padding:28px 0;overflow:visible}
+    table{position:relative;isolation:isolate;min-width:0;display:grid;grid-template-columns:minmax(120px,.62fr) minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.1fr);column-gap:14px}
+    thead,tbody,tr{display:contents}
+    table::before,thead::before,thead::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:20px;background:var(--soft)}
+    thead::before{grid-column:3/4}
+    thead::after{grid-column:4/5}
+    table::before{grid-column:2/3;inset:-28px 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+      background:radial-gradient(52% 32% at 100% 2%,#B677EA,transparent 100%),radial-gradient(44% 40% at 58% 0%,#0E0811,transparent 100%),radial-gradient(70% 38% at 0% 12%,#6C3F92,transparent 100%),linear-gradient(180deg,#432560,#1d1027 82%)}
+    th,td{position:relative;margin:0 28px;padding:22px 0;border-color:rgba(255,255,255,.08)}
+    tbody th{margin:0;border-color:var(--line2)}
+    thead th{display:flex;align-items:flex-end;padding:28px 0 24px;font-size:19px;letter-spacing:-.015em;color:var(--ink);border-color:rgba(255,255,255,.08)}
+    thead th:first-child{margin:0;border-color:var(--line2)}
+    thead th.us{font-size:30px;font-weight:400;letter-spacing:-.03em;line-height:1}
+    .us{border-color:rgba(255,255,255,.16)}
+    tbody td.us{color:#fff;font-size:17px}
+    tbody tr:last-child > *{border-bottom:0}
+    .tablenote{margin-top:28px}
   }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    height: 42px;
-    padding: 0 16px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--body);
-    font-size: 15px;
-    font-weight: 500;
+  @media(min-width:701px) and (max-width:1080px){
+    th,td{margin:0 18px}
+    thead th{font-size:16px}
   }
-  .chip small {
-    color: var(--faint);
-    font-size: 12px;
-    font-weight: 400;
+  @media(max-width:700px){
+    td{padding:6px 16px;grid-template-columns:130px 1fr}
+    td::before{white-space:nowrap}
+    td.us{margin-bottom:8px;padding:15px 16px;border-radius:14px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+      background:radial-gradient(40% 120% at 100% 0%,#8D55BD,transparent 100%),linear-gradient(100deg,#5A3380,#2A1739 78%)}
+    td.us::before{color:#fff}
   }
-  .chip .icon {
-    color: var(--muted);
-  }
+  /* ── Nav: dark grey frosted glass ──
+     The glass sits on ::before, not on the bar itself: an element with
+     backdrop-filter would stop the menu inside it from blurring the page. */
+  .nav{--glass:rgba(33,32,36,.76);--glass-menu:rgba(30,29,33,.84);
+       --frost:blur(18px) saturate(1.4) brightness(.8);--nav-tx:#F6F5F7}
+  .nav .pill-bar{position:relative;isolation:isolate;background:none;box-shadow:none}
+  .nav .pill-bar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+       background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),var(--glass);
+       -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.18)}
+  .nav .links,.nav .brand .by,.nav .brand .by a,.nav .menu summary,.nav .menu div a{color:var(--nav-tx)}
+  .nav .links a:hover,.nav .brand .by a:hover{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.6);
+       text-decoration-thickness:1px;text-underline-offset:6px}
+  .nav .menu summary{border-radius:999px}
+  .nav .menu summary:hover,.nav .menu[open] summary{color:#fff;background:rgba(255,255,255,.1)}
+  .nav .menu div{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 72px),var(--glass-menu);
+       -webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.1),0 16px 40px rgba(0,0,0,.32)}
+  .nav .menu div a:hover{color:#fff;background:rgba(255,255,255,.1)}
+  .nav a:focus-visible,.nav summary:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+  .nav .btn:focus-visible,.nav .menu summary:focus-visible{border-radius:999px}
+  .nav .menu summary:focus-visible{outline-offset:-2px}
+  .nav .menu div a:focus-visible{outline-offset:-2px;border-radius:12px}
 
-  /* ── Prototype ── */
-  .proto {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-    align-items: center;
+  /* No blur available, or the visitor asked for less transparency: near-solid grey. */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .nav{--glass:rgba(38,37,41,.97);--glass-menu:rgba(34,33,37,.98)}
   }
-  .proto p {
-    color: var(--muted);
-    font-size: 17px;
-  }
-  .proto p em {
-    color: var(--ink);
-    font-style: normal;
-  }
-  .finding {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    font-size: 14.5px;
-  }
-  .finding + .finding {
-    margin-top: 10px;
-  }
-  .sev {
-    margin-left: auto;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font: 500 11.5px var(--mono);
-    white-space: nowrap;
-  }
-  .sev.b {
-    border: 1px solid var(--danger-border);
-    background: var(--danger-bg);
-    color: var(--danger);
-  }
-  .sev.r {
-    border: 1px solid var(--line-strong);
-    color: var(--body);
-  }
-  .more {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 22px;
-    color: var(--ink);
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .more:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  @media (max-width: 900px) {
-    .proto {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* ── Compare ── */
-  .tablewrap {
-    margin-top: 48px;
-    overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-  }
-  table {
-    width: 100%;
-    min-width: 720px;
-    border-collapse: collapse;
-    font-size: 15px;
-  }
-  th,
-  td {
-    padding: 16px 22px;
-    border-bottom: 1px solid var(--line-subtle);
-    text-align: left;
-    vertical-align: top;
-  }
-  tr:last-child th,
-  tr:last-child td {
-    border-bottom: 0;
-  }
-  thead th {
-    color: var(--muted);
-    font-size: 13.5px;
-    font-weight: 500;
-  }
-  tbody th {
-    color: var(--muted);
-    font-weight: 400;
-    white-space: nowrap;
-  }
-  td {
-    color: var(--body);
-  }
-  td.hl,
-  thead th.hl {
-    background: var(--raised);
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .tablenote {
-    margin: 20px 0 0;
-    color: var(--muted);
-  }
-
-  /* ── FAQ ── */
-  .faq {
-    max-width: 840px;
-    margin: 48px auto 0;
-    border-top: 1px solid var(--line-subtle);
-  }
-  .faq details {
-    border-bottom: 1px solid var(--line-subtle);
-  }
-  .faq summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 22px 4px;
-    cursor: pointer;
-    list-style: none;
-    font-size: 17px;
-    font-weight: 500;
-  }
-  .faq summary::-webkit-details-marker {
-    display: none;
-  }
-  .faq summary .icon {
-    color: var(--muted);
-    transition: transform 160ms ease;
-  }
-  .faq details[open] summary .icon {
-    transform: rotate(45deg);
-  }
-  .faq details p {
-    margin: 0;
-    padding: 0 4px 24px;
-    color: var(--muted);
-    font-size: 16px;
-  }
-  .faq details p a {
-    color: var(--body);
-  }
-
-  /* ── Open source ── */
-  .oss {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-    align-items: center;
-  }
-  .oss p {
-    color: var(--muted);
-    font-size: 17px;
-  }
-  .clone {
-    padding: 22px 24px;
-    font: 13.5px/1.9 var(--mono);
-    color: var(--body);
-    background: var(--sunken);
-  }
-  .clone .c {
-    color: var(--faint);
-  }
-  .clone .p {
-    color: var(--muted);
-    user-select: none;
-  }
-  @media (max-width: 900px) {
-    .oss {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  /* ── Final ── */
-  .fin {
-    padding-top: 140px;
-    text-align: center;
-  }
-  .fin h2 {
-    font-size: clamp(40px, 6vw, 72px);
+  @media (prefers-reduced-transparency:reduce){
+    .nav{--glass:#29282C;--glass-menu:#252428;--frost:none}
   }
 </style>
 </head>
 <body>
 
+<!-- Workspace tab icons, verbatim from src/components/WorkspaceIcon.tsx -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
-    <symbol id="i-overview" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
-    <symbol id="i-plan" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/></symbol>
-    <symbol id="i-app" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4M2 8h20M6 4v4"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4m8.5-12-5 16"/></symbol>
-    <symbol id="i-logs" viewBox="0 0 24 24"><path d="M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
-    <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
-    <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></symbol>
-    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
-    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
-    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
-    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
-    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></symbol>
-    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+    <g id="i-overview"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></g>
+    <g id="i-plan"><path d="M8 4h13M8 12h13M8 20h13M3 4h.01M3 12h.01M3 20h.01"/></g>
+    <g id="i-app"><path d="M3 4h18v16H3z M3 9h18M7 6.5h.01M10 6.5h.01"/></g>
+    <g id="i-code"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></g>
+    <g id="i-logs"><path d="M4 5h16M4 12h10M4 19h12M18 10l3 3-3 3"/></g>
   </defs>
 </svg>
 
 <nav class="nav" aria-label="Main">
-  <div class="wrap">
-    <a class="brand" href="#" aria-label="mvpfy home">
-      <img class="logo-dark" src="logo-dark.svg" alt="#mvpFY">
-      <img class="logo-light" src="logo.svg" alt="#mvpFY">
-      <span class="by">by Feature1</span>
-    </a>
+  <div class="pill-bar">
+    <div class="brand">
+      <a href="#" aria-label="mvpfy home"><img src="logo-hero.svg" alt="#mvpFY logo"></a>
+      <span class="by">by <a href="https://feature1.ai">feature1</a></span>
+    </div>
     <div class="links">
+      <a href="#tour">Tour</a>
       <a href="#cloud">Cloud</a>
       <a href="#how">How it works</a>
+      <a href="/prototype-to-production.html">Prototype to production</a>
       <a href="#compare">Compare</a>
       <a href="#faq">FAQ</a>
-      <a href="/prototype-to-production.html">Prototype → production</a>
+      <a href="https://github.com/feature1-ai/mvpfy.ai">GitHub</a>
     </div>
-    <div class="right">
-      <button class="icon-btn" data-theme-toggle type="button" aria-label="Switch theme">
-        <svg class="icon theme-sun"><use href="#i-sun"/></svg>
-        <svg class="icon theme-moon" style="display:none"><use href="#i-moon"/></svg>
-      </button>
-      <a class="icon-btn" href="https://github.com/feature1-ai/mvpfy.ai" aria-label="mvpfy on GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
-      <a class="btn btn-primary" href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download</a>
-    </div>
+    <details class="menu">
+      <summary>Menu</summary>
+      <div>
+      <a href="#tour">Tour</a>
+      <a href="#cloud">Cloud</a>
+      <a href="#how">How it works</a>
+      <a href="/prototype-to-production.html">Prototype to production</a>
+      <a href="#compare">Compare</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/feature1-ai/mvpfy.ai">GitHub</a>
+      </div>
+    </details>
+    <a class="btn btn-dark" href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">Download</a>
   </div>
 </nav>
 
+<div class="prog" aria-hidden="true"></div>
+
 <main>
   <header class="hero">
-    <div class="wrap">
-      <a class="eyebrow" href="https://github.com/feature1-ai/mvpfy.ai">Free and open source</a>
-      <h1>The IDE for product managers.</h1>
-      <p class="lede">Run your company's product on your own machine, change it in plain words, and ship a pull request your engineers review.</p>
-      <div class="cta">
-        <a class="btn btn-primary btn-lg" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg><span>Download mvpfy</span></a>
-        <a class="btn btn-line btn-lg" href="https://github.com/feature1-ai/mvpfy.ai"><svg class="icon"><use href="#i-github"/></svg>View on GitHub</a>
-      </div>
-      <p class="fine">Free and MIT-licensed · macOS, Windows and Linux on the
-      <a href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">releases page</a> ·
-      bring your own agent (<span class="mono">claude</span> or <span class="mono">codex</span>)</p>
-
-      <div class="tabs-row">
-        <div class="segmented" role="tablist" aria-label="What mvpfy does">
-          <button role="tab" id="t-run" aria-controls="p-run" aria-selected="true">Run your product</button>
-          <button role="tab" id="t-change" aria-controls="p-change" aria-selected="false" tabindex="-1">Change it in plain words</button>
-          <button role="tab" id="t-plan" aria-controls="p-plan" aria-selected="false" tabindex="-1">Plan a feature</button>
-          <button role="tab" id="t-ship" aria-controls="p-ship" aria-selected="false" tabindex="-1">Ship the pull request</button>
-        </div>
-      </div>
+    <p class="who"><i aria-hidden="true">F1</i>Free and open source, by feature1</p>
+    <h1><span class="w-sr">The IDE for product managers.</span><span aria-hidden="true"><span><span class="w-clip"><span class="w-in" style="--d:0.45s">The</span></span> <span class="w-clip"><span class="w-in" style="--d:0.53s">IDE</span></span> <span class="h1-icons"><span class="h1-icon" style="--d:0.80s"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 3 12l5.5 5.5M15.5 6.5 21 12l-5.5 5.5"/></svg></span><span class="h1-icon" style="--d:0.92s"><svg viewBox="0 0 24 24"><path d="M6.5 3.5v11.6M17.5 9a8.6 8.6 0 0 1-8.4 8.6"/><circle cx="6.5" cy="17.8" r="2.7"/><circle cx="17.5" cy="6.3" r="2.7"/></svg></span><span class="h1-icon" style="--d:1.04s"><svg viewBox="0 0 24 24"><path d="M7.5 4.6v14.8L19.6 12z" fill="currentColor"/></svg></span></span> <span class="w-clip"><span class="w-in" style="--d:0.61s">for</span></span></span> <span><span class="w-clip"><span class="w-in" style="--d:0.69s">product</span></span> <span class="w-clip"><span class="w-in" style="--d:0.77s">managers.</span></span></span></span></h1>
+    <p class="sub">Run your product locally, describe a change, ship it as a pull request.</p>
+    <div class="cta">
+      <a class="btn btn-ink btn-lg" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">Download mvpfy</a>
+      <a class="btn btn-glass btn-lg" href="https://github.com/feature1-ai/mvpfy.ai"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg> View on GitHub</a>
     </div>
-
-    <div class="wrap">
-      <div class="frame" aria-label="The mvpfy app">
-        <div class="frame-body">
-          <aside class="f-side" aria-hidden="true">
-            <div class="f-brand">
-              <span class="dots"><i></i><i></i><i></i></span>
-              <img class="logo-dark" src="logo-dark.svg" alt="">
-              <img class="logo-light" src="logo.svg" alt="">
+    <!-- The Overview tab of a running project (sample data) -->
+    <div class="scene">
+    <div class="rise"><div class="device lit" id="overview-screen">
+      <div class="fit" aria-hidden="true"><div class="scr">
+        <div class="app">
+          <div class="topbar">
+            <div class="lg"><img src="logo-hero.svg" alt=""><small>The product workspace · by feature1 <span class="m" style="color:var(--faint);margin-left:6px">v1.0.0-beta.49</span></small></div>
+            <div class="proj"><span class="dot" style="width:7px;height:7px;background:var(--go)"></span>acme-billing<span class="car">▾</span></div>
+            <div class="r">
+              <span class="f1"><span class="dot" style="width:6px;height:6px;background:var(--go)"></span>Feature1 · acme</span>
+              <span class="gh">Settings</span>
+              <span class="bp" style="height:36px;padding:0 12px">Add project</span>
             </div>
-            <div class="f-label"><span>Projects</span><svg class="icon" style="width:14px;height:14px"><use href="#i-plus"/></svg></div>
-            <div class="f-proj on">
-              <div class="row"><svg class="icon"><use href="#i-folder"/></svg>billing-portal<span class="port">● :4101</span></div>
-              <div class="sub"><svg class="icon spin"><use href="#i-loader"/></svg>Implementing a story <span class="mono" style="color:var(--faint)">US-02</span></div>
+          </div>
+          <div class="tabs">
+            <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-overview"/></svg>Overview</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-plan"/></svg>Plan</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-app"/></svg>App</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-code"/></svg>Code</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><use href="#i-logs"/></svg>Activity &amp; logs</span>
+          </div>
+          <div class="pane">
+            <div class="ov-head">
+              <div><p class="lbl" style="margin-bottom:8px">Project overview</p><h1>acme-billing</h1><p class="path">~/code/acme-billing</p></div>
+              <div class="bt"><span class="bs" style="height:32px;padding:0 14px">Open app</span><span class="bs" style="height:32px;padding:0 14px">Open code</span></div>
             </div>
-            <div class="f-proj"><div class="row"><svg class="icon"><use href="#i-folder"/></svg>storefront</div></div>
-            <div class="f-proj"><div class="row"><svg class="icon"><use href="#i-folder"/></svg>admin-console<span class="port err">error</span></div></div>
-            <div class="foot">
-              <div><svg class="icon"><use href="#i-plug"/></svg>Feature1 <span class="mono" style="color:var(--muted)">acme</span><span class="dot" style="margin-left:auto"></span></div>
-              <div><svg class="icon"><use href="#i-gear"/></svg>Settings</div>
-            </div>
-          </aside>
-          <div class="f-main">
-            <div class="f-tabs" aria-hidden="true">
-              <span data-tab="run" class="on"><svg class="icon"><use href="#i-overview"/></svg>Overview</span>
-              <span data-tab="plan"><svg class="icon"><use href="#i-plan"/></svg>Plan</span>
-              <span data-tab="change"><svg class="icon"><use href="#i-app"/></svg>App</span>
-              <span><svg class="icon"><use href="#i-code"/></svg>Code</span>
-              <span data-tab="ship"><svg class="icon"><use href="#i-logs"/></svg>Logs</span>
-            </div>
-
-            <div class="f-panel" id="p-run" role="tabpanel" aria-labelledby="t-run">
-              <div class="p-grid">
-                <div>
-                  <div class="p-card">
-                    <div class="p-up">
-                      <span class="dot"></span>
-                      <div><h4>App is up</h4><p>The real product, running locally. Changes reload on their own.</p></div>
-                      <span class="open">Open localhost:4101 <svg class="icon" style="width:12px;height:12px"><use href="#i-arrow"/></svg></span>
+            <div class="ov-grid">
+              <div class="col">
+                <section class="card" style="overflow:hidden">
+                  <div class="env-top">
+                    <span class="dot pulse" style="width:9px;height:9px;background:var(--go);margin-top:6px"></span>
+                    <div style="flex:1">
+                      <h2>App is up</h2>
+                      <p>The environment is running. Changes you make in the editor reload automatically.</p>
+                      <span class="runpill"><span class="dot" style="width:6px;height:6px;background:var(--idle)"></span>Running main</span>
                     </div>
-                    <div class="p-ports">
-                      <div><b>App</b><span>localhost:4101</span></div>
-                      <div><b>API</b><span>localhost:4102</span></div>
-                      <div><b>Mail &amp; codes</b><span>localhost:4103</span></div>
+                    <div class="env-bt">
+                      <span class="bgo">Open localhost:4100 ↗</span>
+                      <span class="bs" style="height:34px;padding:0 14px">Restart</span>
+                      <span class="bs" style="height:34px;padding:0 14px">Rebuild &amp; seed</span>
+                      <span class="bs" style="height:34px;padding:0 14px">Stop</span>
                     </div>
                   </div>
-                  <div class="p-card p-ask">
-                    <h4 style="margin:0;font-size:14px;font-weight:600">Ask mvpfy to change something</h4>
-                    <div class="box">Add a “Download invoice as PDF” button to the billing page<span class="caret"></span></div>
+                  <div class="ports">
+                    <div><div class="lbl">App</div><div class="v">localhost:4100</div></div>
+                    <div><div class="lbl">API</div><div class="v">localhost:4101</div></div>
+                    <div><div class="lbl">Postgres</div><div class="v">localhost:4102</div></div>
+                    <div><div class="lbl">Mail</div><div class="v">localhost:4103</div></div>
+                    <span class="lk" style="margin-left:auto;font-size:12px">View logs</span>
                   </div>
-                </div>
-                <div class="p-card p-login">
-                  <h4>Demo login</h4>
-                  <div class="kv"><span>email</span><span>demo@example.com</span></div>
-                  <div class="kv"><span>password</span><span>DemoPass123!</span></div>
-                  <div class="kv" style="margin-top:16px"><span>database</span><span style="font-family:var(--sans);color:var(--body)">seeded with sample data</span></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="f-panel" id="p-change" role="tabpanel" aria-labelledby="t-change" hidden>
-              <div class="p-split">
-                <div class="p-chat">
-                  <div class="bubble">Add a “Download invoice as PDF” button to the billing page</div>
-                  <div class="worked">Worked for 1m 48s ›</div>
-                  <div class="reply">Done — each invoice on <span class="mono">/billing</span> now has a Download PDF button. No restart needed.</div>
-                  <div class="composer">Ask for a change…</div>
-                </div>
-                <div class="browser">
-                  <div class="bar"><span class="url">localhost:4101/billing</span></div>
-                  <div class="page">
-                    <small>ACME BILLING</small>
-                    <h5>Invoices</h5>
-                    <div class="inv"><span>INV-2041 · Northwind</span><span>$4,200.00</span><span class="pdf">Download PDF</span></div>
-                    <div class="inv"><span>INV-2040 · Globex</span><span>$1,180.00</span><span class="pdf">Download PDF</span></div>
-                    <div class="inv"><span>INV-2039 · Initech</span><span>$860.00</span><span class="pdf">Download PDF</span></div>
+                </section>
+                <section class="card">
+                  <div class="ch"><span class="lbl">Planned work</span><span class="s">2 features</span><span class="lk" style="margin-left:auto;font-size:12px">Open board</span></div>
+                  <div class="rd"><span class="dot" style="width:6px;height:6px;background:var(--danger)"></span><span style="font-size:13px;font-weight:500">Launch readiness</span><span style="font-size:12.5px;color:var(--muted)">Not ready to launch — 2 things to fix first</span></div>
+                  <div class="feat-t"><span class="dot pulse" style="width:6px;height:6px;background:var(--go)"></span>Invoice PDF export <span class="m">2/5 done</span></div>
+                  <div class="story-rows">
+                    <div><span class="id">US-01</span><span class="t">Download any invoice as a PDF from the invoice page</span><span class="pr">PR ↗</span><span class="chipx c-done">done</span></div>
+                    <div><span class="id">US-02</span><span class="t">The PDF carries the company logo and VAT number</span><span class="pr">PR ↗</span><span class="chipx c-test">testing</span></div>
+                    <div><span class="id">US-03</span><span class="t">Email the PDF to an accountant from the invoice</span><span class="chipx c-code">coding</span></div>
+                    <div><span class="id">US-04</span><span class="t">Export a month of invoices as one ZIP</span><span class="chipx c-todo">to do</span></div>
                   </div>
-                </div>
+                </section>
               </div>
-            </div>
-
-            <div class="f-panel" id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
-              <div class="board">
-                <div class="lane"><b>To do <i>1</i></b>
-                  <div class="story"><code>US-03</code><p>Email the PDF to the account owner</p><div class="meta">S · 2</div></div>
-                </div>
-                <div class="lane"><b>Coding <i>1</i></b>
-                  <div class="story"><code>US-02</code><p>Download any invoice as a PDF</p><div class="meta"><svg class="icon spin"><use href="#i-loader"/></svg>implementing…</div></div>
-                </div>
-                <div class="lane"><b>Testing <i>1</i></b>
-                  <div class="story"><code>US-01</code><p>See which invoices are overdue at a glance</p><div class="meta"><svg class="icon" style="width:12px;height:12px"><use href="#i-pr"/></svg>PR #86 · try it in the app</div></div>
-                </div>
-                <div class="lane"><b>Done <i>0</i></b></div>
+              <div class="col">
+                <section class="card side">
+                  <div class="hd"><span class="lbl">Demo login</span><span class="lk" style="font-size:11.5px">Copy all</span></div>
+                  <div class="kv"><span class="k">email</span><span class="v">demo@acme.test</span><span class="cp">Copy</span></div>
+                  <div class="kv"><span class="k">password</span><span class="v">demo-acme-2026</span><span class="cp">Copy</span></div>
+                </section>
+                <section class="card side">
+                  <div class="hd"><span class="lbl">Repositories</span><span class="lk" style="font-size:11.5px">Sync</span></div>
+                  <div class="repo"><b>acme/billing-web ↗</b><small>web/ · main</small></div>
+                  <div class="repo"><b>acme/billing-api ↗</b><small>api/ · main</small></div>
+                </section>
+                <section class="card side">
+                  <div class="hd"><span class="lbl">Environment variables</span><span class="m" style="font-size:10px;color:var(--faint)">.env</span></div>
+                  <div class="envr"><span class="k">DATABASE_URL</span><span class="i">postgres://acme@db:5432</span></div>
+                  <div class="envr"><span class="k">SMTP_HOST</span><span class="i">mailhog</span></div>
+                  <div class="envr"><span class="k">PDF_ENGINE</span><span class="i">chromium</span></div>
+                  <div class="env-foot">Stays on your machine; applies on the next start.<span class="bp" style="height:26px;padding:0 10px;font-size:11.5px">Save</span></div>
+                </section>
               </div>
-            </div>
-
-            <div class="f-panel" id="p-ship" role="tabpanel" aria-labelledby="t-ship" hidden>
-              <div class="log">
-                <div class="head"><svg class="icon"><use href="#i-check"/></svg><b>Implementing a story</b> <span class="mono" style="color:var(--muted)">US-02</span> <em>exit 0</em></div>
-<pre><b>Reading US-02 and its 4 acceptance criteria</b>
-Adding a PDF renderer to the billing service
-Wiring a “Download PDF” button into each invoice row
-<span class="ok">✓</span> npm test — 52 passed
-<span class="ok">✓</span> committed to mvpfy/invoice-pdf
-<b>Pull request opened</b> · github.com/acme/billing/pull/87
-Waiting on you: test it in the App tab, then move it to Done.</pre>
-              </div>
-            </div>
-
-            <div class="f-status" aria-hidden="true">
-              <span><span class="dot" style="display:inline-block;margin-right:6px"></span>billing-portal running<span class="addr"> · localhost:4101</span></span>
-              <span class="work"><svg class="icon spin"><use href="#i-loader"/></svg>1 task running</span>
-              <span class="v">v1.0.0</span>
             </div>
           </div>
         </div>
-      </div>
+      </div></div>
+    </div></div>
+      <div class="haze"></div>
+      <img class="sand far" src="media/dunes-far.webp" width="1400" height="459" alt="">
+      <img class="sand mid" src="media/dunes-mid.webp" width="2400" height="787" alt="">
+      <img class="sand near" src="media/dunes-near.webp" width="1000" height="328" alt="">
     </div>
   </header>
 
-  <section id="cloud">
-    <div class="wrap">
-      <h2>mvpfy Cloud: the software factory<br>for your Feature1 plans.</h2>
-      <p class="lede">Feature1 hands over the plan; Cloud builds it, checks it and opens the pull request. No laptop involved. <a href="/blog/what-is-a-software-factory.html">What is a software factory?</a></p>
-      <div class="feats four">
-        <div class="card feat">
-          <div class="text"><h3>Plans in, pull requests out</h3>
-          <p>A feature planned in Feature1 comes back as a pull request, its stories marked done.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="text"><h3>Planned, then built in groups</h3>
-          <p>Stories grouped by the code they touch; quick checks per group, the full suite once.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="text"><h3>Test links for the whole team</h3>
-          <p>Every build gets a link anyone can try — web and phone app, with a demo login.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="text"><h3>A review queue for the CTO</h3>
-          <p>Pull requests sorted by what they touch, with what to read first.</p></div>
-        </div>
-      </div>
-      <div class="plans">
-        <div class="card plan">
-          <span class="tier">mvpfy desktop</span>
-          <span class="price">Free, open source</span>
-          <p style="margin:0;color:var(--muted)">The IDE for product managers. Runs on your Mac; bring your own Claude Code or Codex.</p>
-          <div class="cta"><a class="btn btn-line" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg>Download</a></div>
-        </div>
-        <div class="card plan">
-          <span class="tier">mvpfy Cloud by Feature1</span>
-          <span class="price">$5 per runner-hour</span>
-          <p style="margin:0;color:var(--muted)">The software factory for your team. $50 monthly minimum, no seats; a 12-story feature takes about 3 runner-hours.</p>
-          <!-- The mvpfy Cloud call on cal.com; metadata[source] says which button the booking came from. -->
-          <div class="cta"><a class="btn btn-primary" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cloud" data-cloud-access>Book a call <svg class="icon"><use href="#i-right"/></svg></a></div>
-        </div>
+  <section class="wrap say">
+    <div class="sec">
+      <p class="lab">Why mvpfy</p>
+      <div>
+        <h2 class="h2">Your engineers got coding agents. mvpfy gives product managers the same loop, on the product you already run.</h2>
+        <p class="aside">A button, a field, a new state. Small changes stop waiting in a queue, and your engineers still have the last word in the pull request.</p>
       </div>
     </div>
+    <dl class="figs">
+      <div><dt>For the desktop app. MIT-licensed, with your own coding agent.</dt><dd>$0</dd></div>
+      <div><dt>Click to set your repos up as a running app.</dt><dd>1</dd></div>
+      <div><dt>mvpfy servers behind the desktop app. It all runs on your machine.</dt><dd>0</dd></div>
+    </dl>
   </section>
 
-  <section id="feature1">
-    <div class="wrap">
-      <h2>Part of Feature1.<br>From intent to pull request.</h2>
-      <p class="lede"><a href="https://feature1.ai">Feature1</a> holds the team’s decisions, customers and strategy. mvpfy turns its plans into pull requests on the product you already have.</p>
-      <div class="plans">
-        <div class="card plan">
-          <span class="tier">Feature1 · intent to plan</span>
-          <span class="price">Decide what to build</span>
-          <p style="margin:0;color:var(--muted)">PRDs, user stories and the roadmap, from customer voice and strategy.</p>
-          <div class="cta"><a class="btn btn-line" href="https://feature1.ai">Visit feature1.ai <svg class="icon"><use href="#i-right"/></svg></a></div>
-        </div>
-        <div class="card plan">
-          <span class="tier">mvpfy · plan to pull request</span>
-          <span class="price">Build it, see it, ship it</span>
-          <p style="margin:0;color:var(--muted)">mvpfy desktop for one product manager; mvpfy Cloud for the whole team.</p>
-          <div class="cta"><a class="btn btn-line" href="#cloud">Desktop or Cloud <svg class="icon"><use href="#i-right"/></svg></a></div>
+  <div class="demo-wrap" id="tour">
+  <section class="demo" id="demo" aria-labelledby="close-h">
+    <div class="in">
+      <div class="demo-head">
+        <h2 id="close-h">The whole product, on one screen.</h2>
+        <p>See the running app, its ports, a demo login, your repos and the work you have planned.</p>
+      </div>
+      <div class="demo-stage">
+        <div class="device lit" aria-hidden="true"><div class="demo-view"></div></div>
+      </div>
+      <div class="demo-bar">
+        <div class="demo-steps">
+          <button type="button">See the project<i></i></button>
+          <button type="button">Open the board<i></i></button>
+          <button type="button">Ask for a change<i></i></button>
+          <button type="button">Ship and sign off<i></i></button>
         </div>
       </div>
     </div>
-  </section>
-
-  <section id="how">
-    <div class="wrap center">
-      <h2>Describe it. See it running. Ship the PR.</h2>
-      <p class="lede">mvpfy sets up the environment engineers take for granted, then hands the loop to the product owner.</p>
-    </div>
-    <div class="wrap">
-      <div class="steps">
-        <div class="card step">
-          <span class="n">01</span>
-          <h3>Add your repos</h3>
-          <p>Paste GitHub or GitLab URLs; one click sets it all up in Docker.</p>
-        </div>
-        <div class="card step">
-          <span class="n">02</span>
-          <h3>See it running</h3>
-          <p>The real product, with demo logins and a VS&nbsp;Code a tab away. Failures are explained and fixed.</p>
-        </div>
-        <div class="card step">
-          <span class="n">03</span>
-          <h3>Ship a pull request</h3>
-          <p>Describe a change or plan a feature. The agent opens the PR; engineers review it.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>Everything between an idea<br>and a reviewed pull request.</h2>
-      <div class="feats">
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m"><span class="g">●</span> localhost:4101 &nbsp;<span style="color:var(--faint)">app</span></div><div class="m"><span class="g">●</span> localhost:4102 &nbsp;<span style="color:var(--faint)">api</span></div></div>
-            <div class="mini"><div class="m"><span style="color:var(--muted)">&lt;/&gt;</span> code-server · billing-portal</div></div>
-          </div>
-          <div class="text"><h3>Live preview and VS Code, built in</h3>
-          <p>The running app and an editor, side by side.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m" style="font-family:var(--sans);color:var(--ink)">Move the app to port 5000</div></div>
-            <div class="mini"><div class="m"><span class="g">✓</span> done · restart to apply</div></div>
-          </div>
-          <div class="text"><h3>Plain-language changes</h3>
-          <p>Ask for a change; get the smallest safe one, explained in a sentence.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m"><span class="r">✕</span> web exited (1)</div></div>
-            <div class="mini"><div class="m" style="font-family:var(--sans);color:var(--body)">The web container could not find its database. I pointed it at the local Postgres.</div></div>
-          </div>
-          <div class="text"><h3>Self-healing runs</h3>
-          <p>When a run fails, mvpfy says why in plain English and fixes it.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m"><span class="k">email</span>demo@example.com</div><div class="m"><span class="k">password</span>DemoPass123!</div></div>
-            <div class="mini"><div class="m"><span class="k">STRIPE_KEY</span>sk_test_••••</div></div>
-          </div>
-          <div class="text"><h3>Demo logins and settings</h3>
-          <p>Demo logins and settings on the overview. Save, restart, done.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini-row">
-              <div class="mini"><div class="m" style="color:var(--muted)">To do</div><div class="m">US-03</div></div>
-              <div class="mini"><div class="m" style="color:var(--muted)">Coding</div><div class="m"><span class="w">◌</span> US-02</div></div>
-              <div class="mini"><div class="m" style="color:var(--muted)">Testing</div><div class="m">US-01</div></div>
+    <!-- Plan board (PlanView.tsx) and App tab with the chat composer (AppView.tsx), sample data -->
+    <template id="demo-screens">
+          <div class="pane" style="padding-bottom:22px">
+            <div class="tb">
+              <span class="pill"><span class="dot" style="width:6px;height:6px;background:var(--danger)"></span>Launch <span class="m">2 blockers</span></span>
+              <span class="pill">← All features</span>
+              <span class="pill sel"><span class="dot pulse" style="width:6px;height:6px;background:var(--go)"></span><span class="m">FEA-142</span>Invoice PDF export<span class="m">2/5</span></span>
+              <span class="pill"><span class="m">FEA-143</span>Partial payments<span class="m">0/4</span></span>
+              <span class="pill dash"><span class="m">FEA-151</span>Dunning emails<span class="m" style="color:var(--go)">+ pull</span></span>
+              <span class="pill" style="margin-left:auto">⇅ Sync Feature1</span>
+              <span class="pill" style="color:var(--muted)">↻ Refresh</span>
+            </div>
+            <div class="bh">
+              <div><h1>Invoice PDF export</h1><p>5 stories · 2 done</p></div>
+              <div class="bt">
+                <span class="bs">Implementing… 2 left</span>
+                <span style="display:inline-flex;align-items:center;border-radius:6px;background:var(--go-bg);color:var(--go);font-weight:500;font-size:13px">● Running this feature</span>
+                <span style="display:inline-flex;align-items:center;font-size:13px;color:var(--muted)">Raise PR early</span>
+                <span class="bs">View spec</span>
+              </div>
+            </div>
+            <div class="lanes">
+              <div class="lane"><div class="lane-h"><span class="lbl">To Do</span><span class="m">1</span></div><div class="stack2">
+                <div class="sc"><div class="r1"><span class="id">US-04</span><span class="sz">M · 5</span></div><p class="tt">Export a month of invoices as one ZIP</p><p class="oc">The accountant gets every invoice for a month in one download.</p><p class="ac">▸ 3 acceptance criteria</p></div>
+              </div></div>
+              <div class="lane"><div class="lane-h"><span class="lbl">Coding</span><span class="m">1</span></div><div class="stack2">
+                <div class="sc run"><div class="r1"><span class="id">US-03</span><span class="sz">S · 3</span></div><p class="tt">Email the PDF to an accountant</p><p class="oc">Send an invoice from its page without downloading it first.</p><p class="ac">▸ 4 acceptance criteria</p><p class="imp"><span class="dot pulse" style="width:6px;height:6px;background:var(--go)"></span>implementing… <u>logs</u></p></div>
+              </div></div>
+              <div class="lane"><div class="lane-h"><span class="lbl">Testing</span><span class="m">1</span></div><div class="stack2">
+                <div class="sc"><div class="r1"><span class="id">US-02</span><span class="sz">S · 2</span></div><p class="tt">Logo and VAT number on the PDF</p><p class="oc">The PDF is accepted by the tax office as issued.</p><p class="ac">▸ 3 acceptance criteria</p><span class="prl">github.com/acme/billing-web/pull/88</span><div class="two"><span class="bs">Test in App</span><span class="dn">✓ Done</span></div><p class="sm">Not right? Send it back with feedback</p></div>
+              </div></div>
+              <div class="lane"><div class="lane-h"><span class="lbl">Done</span><span class="m">2</span></div><div class="stack2">
+                <div class="sc"><div class="r1"><span class="id">US-01</span><span class="sz">M · 5</span></div><p class="tt">Download any invoice as a PDF</p><p class="oc">One click from the invoice page.</p><span class="prl">github.com/acme/billing-web/pull/86</span></div>
+                <div class="sc"><div class="r1"><span class="id">US-05</span><span class="sz">S · 1</span></div><p class="tt">PDF file named by invoice number</p><p class="fb">Feedback: use INV-0042.pdf, not invoice.pdf</p><span class="prl">github.com/acme/billing-web/pull/87</span></div>
+              </div></div>
             </div>
           </div>
-          <div class="text"><h3>Plan features, <a href="https://feature1.ai">Feature1</a>-style</h3>
-          <p>Agree a PRD; its stories get their own board and leave as pull requests.</p></div>
-        </div>
-        <div class="card feat">
-          <div class="art">
-            <div class="mini"><div class="m">~/.mvpfy/projects/billing-portal</div></div>
-            <div class="mini"><div class="m"><span class="g">●</span> docker · local engine only</div></div>
+          <div class="appv">
+            <div class="web">
+              <div class="url"><span class="dot pulse" style="width:7px;height:7px;background:var(--go)"></span><span class="m">localhost:4100/invoices</span><span>signed in as demo@acme.test</span><span class="lk" style="margin-left:auto">Open in browser ↗</span></div>
+              <div class="site">
+                <nav><b>Acme Billing</b><span>Dashboard</span><span class="on">Invoices</span><span>Clients</span><span>Payments</span><span>Settings</span></nav>
+                <main>
+                  <h4>Invoices</h4>
+                  <div class="row h"><span>Number</span><span>Client</span><span>Amount</span><span>Status</span><span></span></div>
+                  <div class="row"><span class="m">INV-0042</span><span>Northwind Ltd</span><span class="m">€1,240.00</span><span class="chipx c-done" style="justify-self:start">paid</span><span class="new">↓ Download PDF</span></div>
+                  <div class="row"><span class="m">INV-0041</span><span>Globex GmbH</span><span class="m">€860.00</span><span class="chipx c-test" style="justify-self:start">due</span><span class="new">↓ Download PDF</span></div>
+                  <div class="row"><span class="m">INV-0040</span><span>Initech</span><span class="m">€2,100.00</span><span class="chipx c-block" style="justify-self:start">overdue</span><span class="new">↓ Download PDF</span></div>
+                  <div class="row"><span class="m">INV-0039</span><span>Umbrella Co</span><span class="m">€415.50</span><span class="chipx c-done" style="justify-self:start">paid</span><span class="new">↓ Download PDF</span></div>
+                </main>
+              </div>
+            </div>
+            <div class="chat">
+              <div class="hd"><span class="lbl">Ask mvpfy</span><span style="font-size:11px;color:var(--faint);margin-left:auto">acme-billing · main</span></div>
+              <div class="msgs">
+                <div class="me">Add a “Download PDF” button to every row of the invoices list.</div>
+                <div class="ai"><span class="dot" style="width:6px;height:6px;background:var(--brand)"></span><span>Added a download button to the invoice table that calls the existing PDF route. The app has reloaded.</span></div>
+                <div class="done"><b><span class="dot" style="width:9px;height:9px;background:var(--go)"></span>Done — here's what changed</b>Invoice rows now have a “Download PDF” button.<br>Reuses <span class="m">/api/invoices/:id/pdf</span>; no new dependencies.<div class="bt"><span class="bs">Dismiss</span><span class="bs">Ship as PR</span></div></div>
+              </div>
+              <div class="comp">
+                <div class="ta">Ask about acme-billing, or describe a change…</div>
+                <div class="cf">Enter to send · Shift+Enter for a new line<span class="bp">Send</span></div>
+              </div>
+            </div>
           </div>
-          <div class="text"><h3>Local, private, MIT</h3>
-          <p>Your machine, your Docker, your agent account. mvpfy has no server.</p></div>
-        </div>
-      </div>
-    </div>
+    </template>
   </section>
+  </div>
 
-  <section>
-    <div class="wrap center">
-      <h2>Bring your own agent and your own stack.</h2>
-      <p class="lede">mvpfy drives the coding agent you already pay for, and runs whatever your
-      product is built on.</p>
-      <div class="chips">
-        <span class="chip"><svg class="icon"><use href="#i-sparkle"/></svg>Claude Code</span>
-        <span class="chip"><svg class="icon"><use href="#i-terminal"/></svg>Codex CLI</span>
-        <span class="chip"><svg class="icon"><use href="#i-github"/></svg>GitHub</span>
-        <span class="chip"><svg class="icon"><use href="#i-pr"/></svg>GitLab</span>
-        <span class="chip"><svg class="icon"><use href="#i-box"/></svg>Docker</span>
-        <span class="chip"><svg class="icon"><use href="#i-db"/></svg>Postgres</span>
-        <span class="chip"><svg class="icon"><use href="#i-db"/></svg>Redis</span>
-        <span class="chip"><svg class="icon"><use href="#i-mail"/></svg>MailHog</span>
-        <span class="chip"><svg class="icon"><use href="#i-code"/></svg>VS Code <small>code-server</small></span>
-        <span class="chip"><svg class="icon"><use href="#i-plan"/></svg>Feature1</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="compare">
-    <div class="wrap">
-      <h2>Built for the people who own the product.</h2>
-      <p class="lede">Cursor makes engineers faster. Lovable builds new things. mvpfy makes product
-      managers shippers on the product that already exists.</p>
-      <div class="tablewrap">
-        <table>
-          <thead><tr><th scope="col"></th><th scope="col" class="hl">mvpfy</th><th scope="col">Cursor / Windsurf</th><th scope="col">Lovable / Replit</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Built for</th><td class="hl">Product managers</td><td>Engineers</td><td>Builders of new apps</td></tr>
-            <tr><th scope="row">Unit of work</th><td class="hl">A product change or user story</td><td>A file, a diff</td><td>A prompt</td></tr>
-            <tr><th scope="row">Codebase</th><td class="hl">Your existing product</td><td>Your existing product</td><td>New, generated</td></tr>
-            <tr><th scope="row">Where it runs</th><td class="hl">Locally, in Docker</td><td>Locally</td><td>Their cloud</td></tr>
-            <tr><th scope="row">Output</th><td class="hl">A running app and a pull request</td><td>Reviewed diffs</td><td>A deployed app</td></tr>
-            <tr><th scope="row">Who reviews</th><td class="hl">Your engineers, in the PR</td><td>The engineer, inline</td><td>Nobody, or you</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <div class="wrap center">
-      <h2>Questions, answered plainly.</h2>
-    </div>
-    <div class="wrap">
-      <div class="faq">
-        <details>
-          <summary>What is mvpfy?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>mvpfy by Feature1 is a free, open-source desktop IDE for product managers. It runs your company’s existing product on your machine, applies changes you describe in plain language with an AI coding agent, and ships them as pull requests your engineers review.</p>
-        </details>
-        <details>
-          <summary>What is mvpfy Cloud?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>mvpfy Cloud is Feature1’s software factory: hosted runners build features planned in Feature1, check them and open the pull requests, and every build gets a test link the whole team can try.</p>
-        </details>
-        <details>
-          <summary>What is a software factory?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>A system that turns agreed plans into checked, reviewed software as a repeatable line: plans in, pull requests out, with tests as the gate. mvpfy Cloud is Feature1’s. <a href="/blog/what-is-a-software-factory.html">Read more →</a></p>
-        </details>
-        <details>
-          <summary>How much does mvpfy cost?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>The desktop app is free and MIT-licensed, and stays that way. mvpfy Cloud is $5 per runner-hour with a $50 monthly minimum and no seats; a 12-story feature takes about 3 runner-hours. The coding agent runs on your own Claude Code or Codex plan.</p>
-        </details>
-        <details>
-          <summary>I already have Claude Code or Codex. Why mvpfy?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Claude Code and Codex write the code; mvpfy runs your product, plans the work, keeps each feature on its own git worktree, checks it with your tests and ships a pull request, on the agent you already pay for. <a href="/blog/claude-code-codex-why-mvpfy.html">Read why →</a></p>
-        </details>
-        <details>
-          <summary>How is mvpfy different from Feature1?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Feature1 holds a team’s ongoing decisions, customers and strategy, and plans the work. mvpfy builds it: it plans one feature from a prompt and turns plans into working software and pull requests.</p>
-        </details>
-        <details>
-          <summary>How is mvpfy different from Cursor or Windsurf?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Cursor and Windsurf help engineers edit code. mvpfy is for the person who owns the product: the unit of work is a product change, and the output is a running app and a pull request.</p>
-        </details>
-        <details>
-          <summary>How is mvpfy different from Lovable or Replit?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Lovable and Replit build new apps in their cloud. mvpfy works on the product your company already has, from your own repositories, and changes leave as reviewed pull requests rather than deploys.</p>
-        </details>
-        <details>
-          <summary>Does my code leave my machine?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Not with the desktop app: repositories clone locally and the product runs in local Docker. The agent sends the code it needs to its model under your own Anthropic or OpenAI account.</p>
-        </details>
-        <details>
-          <summary>Where does my code run on mvpfy Cloud?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>In your workspace’s own isolated containers, network and storage. The agent’s sandbox never holds your GitHub or Feature1 sign-ins, and test links use sample data unless you connect your own.</p>
-        </details>
-        <details>
-          <summary>What do I need to run mvpfy?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>git, the GitHub CLI, Docker Desktop and Claude Code (Codex is optional). mvpfy checks for them on first launch and installs what is missing on macOS and Windows.</p>
-        </details>
-        <details>
-          <summary>Does mvpfy work with my existing repositories?<svg class="icon"><use href="#i-plus"/></svg></summary>
-          <p>Yes, that is the point. Add GitHub or GitLab URLs or a local folder; products of several repositories run together, with open-source stand-ins for anything missing.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap oss">
+  <section id="cloud" class="wrap">
+    <div class="sec">
+      <p class="lab">mvpfy Cloud</p>
       <div>
-        <h2>Built in the open, the way it works.</h2>
-        <p style="margin-top:20px">MIT-licensed, tested on macOS, Windows and Linux, and built the way it works: a product owner directing coding agents. Issues and pull requests welcome.</p>
-        <div class="cta" style="justify-content:flex-start;margin-top:28px">
-          <a class="btn btn-line" href="https://github.com/feature1-ai/mvpfy.ai"><svg class="icon"><use href="#i-github"/></svg>Star on GitHub</a>
-          <a class="btn btn-ghost" href="https://github.com/feature1-ai/mvpfy.ai/blob/main/CONTRIBUTING.md">Contributing guide <svg class="icon"><use href="#i-right"/></svg></a>
+        <h2 class="h2">The software factory for your Feature1 plans.</h2>
+        <p class="lede">Feature1 hands over the plan. Cloud builds it, checks it and opens the pull request, with no laptop involved.
+        <a href="/blog/what-is-a-software-factory.html">What is a software factory?</a></p>
+      </div>
+    </div>
+    <ul class="steps four">
+      <li><h3>Plans in, pull requests out</h3><p>A feature planned in Feature1 comes back as a pull request, its stories marked done.</p></li>
+      <li><h3>Planned, then built in groups</h3><p>Stories are grouped by the code they touch. Quick checks per group, the full suite once.</p></li>
+      <li><h3>Test links for the whole team</h3><p>Every build gets a link anyone can try, web and phone app, with a demo login.</p></li>
+      <li><h3>A review queue for the CTO</h3><p>Pull requests sorted by what they touch, with what to read first.</p></li>
+    </ul>
+    <div class="price">
+      <div class="tile">
+        <h3 class="tier">mvpfy desktop</h3>
+        <p class="amt">Free</p>
+        <p class="is">The open-source IDE for product managers. Runs on your machine, with your own Claude Code or Codex.</p>
+        <a class="btn btn-line" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">Download mvpfy</a>
+      </div>
+      <div class="tile cloud">
+        <h3 class="tier">mvpfy Cloud by Feature1</h3>
+        <p class="amt">$5<small>per runner-hour</small></p>
+        <p class="is">The software factory for your team.</p>
+        <div class="row">
+          <ul class="terms"><li>$50 monthly minimum, no seats</li><li>A 12-story feature takes about 3 runner-hours</li></ul>
+          <!-- metadata[source] tells cal.com which button the booking came from. -->
+          <a class="btn btn-dark" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cloud">Book a call</a>
         </div>
       </div>
-      <div class="card clone" aria-label="Run from source">
-        <span class="c"># run from source</span><br>
-        <span class="p">$ </span>git clone https://github.com/feature1-ai/mvpfy.ai.git<br>
-        <span class="p">$ </span>cd mvpfy.ai &amp;&amp; npm install<br>
-        <span class="p">$ </span>npm run dev
+    </div>
+  </section>
+
+  <section id="how" class="wrap">
+    <div class="sec">
+      <p class="lab">How it works</p>
+      <h2 class="h2">Describe it. See it running. Ship the pull request.</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <h3>Add your repos</h3>
+        <p>Paste GitHub or GitLab URLs, or a local folder. Multi-repo products clone into one workspace.
+        One click sets everything up in Docker: run config, a live <span class="mono">.env</span>, demo
+        accounts, and open-source stand-ins (Postgres, Redis, MailHog) for anything missing.</p>
+      </li>
+      <li>
+        <h3>See it running</h3>
+        <p>The real product, live at <span class="mono">localhost</span>, inside the app, with demo logins,
+        editable environment variables, streaming logs, and a full VS&nbsp;Code editor one tab away. If a
+        run fails, mvpfy explains why in plain English and fixes it.</p>
+      </li>
+      <li>
+        <h3>Ship as a pull request</h3>
+        <p>Type a change in plain language, or plan a feature and build its user stories one by one. The
+        agent writes the code, runs the tests and opens a PR on your real remote. Engineers review; nothing
+        deploys behind their backs.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Tour: three more real screens -->
+  <section id="features" class="wrap">
+    <div class="sec">
+      <p class="lab">What's inside</p>
+      <h2 class="h2">Everything between an idea and a reviewed PR.</h2>
+    </div>
+    <div class="tiles">
+      <div class="tile glow g1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plan"/></svg>
+        <h3>Plan whole features</h3>
+        <p>A minimal PRD in the <a href="https://feature1.ai">Feature1</a> style that you review and agree. Then a board per feature, so you can plan the next one while this one is being built.</p>
+      </div>
+      <div class="tile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-code"/></svg>
+        <h3>Live preview and VS Code</h3>
+        <p>The running app and a full editor sit in tabs next to the overview.</p>
+      </div>
+      <div class="tile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>
+        <h3>Self-healing runs</h3>
+        <p>When setup fails, mvpfy reads the log, explains it in plain English and fixes the workspace.</p>
+      </div>
+      <div class="tile glow g2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-app"/></svg>
+        <h3>Ask in plain language</h3>
+        <p>“Add a PDF export button.” “Move the app to port 5000.” The agent makes the smallest safe change and tells you what it did.</p>
+      </div>
+      <div class="tile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <h3>Local and private</h3>
+        <p>Repos and containers stay on your machine. Agents run under your own Claude Code or Codex account.</p>
+      </div>
+      <div class="tile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-logs"/></svg>
+        <h3>Demo logins and env vars</h3>
+        <p>Sign-in details and editable environment variables, right on the overview.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="prototype" class="wrap">
+    <div class="split">
+      <div>
+        <h2 class="h2">Your prototype works. Production is a different question.</h2>
+        <p class="lede">A seeded demo login, sample data in the real database, payments in test mode. The shortcuts
+        that got you something from Lovable, Replit or Bolt in an afternoon are the ones that hurt once a stranger arrives.</p>
+        <p class="lede" style="margin-top:14px">mvpfy runs your prototype locally and tells you, in plain language,
+        what would go wrong on launch day.</p>
+        <div class="cta">
+          <a class="btn btn-dark" href="/prototype-to-production.html">Read the production guide</a>
+        </div>
+      </div>
+      <!-- Launch readiness, as ReadinessPanel.tsx draws it -->
+      <div class="tour-frame"><div class="fit" aria-hidden="true"><div class="scr" style="width:640px">
+        <div class="app" style="border-radius:0;box-shadow:none;background:transparent">
+          <section class="card rv-card">
+            <div class="rv-top">
+              <span class="dot" style="width:9px;height:9px;background:var(--danger);margin-top:6px"></span>
+              <div><h2>Not ready to launch — 2 things to fix first</h2><p>Real people could lose money or data, or get in where they should not.</p></div>
+              <span class="bs">Check again</span>
+            </div>
+            <div class="rv-foot">
+              <div><div class="lbl">Blockers</div><div class="v" style="color:var(--danger)">2</div></div>
+              <div><div class="lbl">Risks</div><div class="v">1</div></div>
+              <div class="sep"><div class="lbl">Holds up after launch</div><div class="v" style="color:var(--go)">Solid</div></div>
+              <span class="nt">Nothing here changes your code.</span>
+            </div>
+          </section>
+          <section class="card area">
+            <div class="ch"><span class="lbl">Who can get in</span><span class="s">2 items</span></div>
+            <div class="fd">
+              <div class="x"><b>Anyone who finds your site can sign in as the demo account</b>
+                <p>The seed script creates demo@acme.test with a known password on every deploy.</p>
+                <p class="fx"><span>To fix — </span>only seed the demo login when running locally.</p>
+                <div class="acts"><span class="bp">Fix this</span><span class="lk">Show where</span><span>Launch with this anyway</span></div></div>
+              <span class="chipx c-block">blocker</span>
+            </div>
+            <div class="fd">
+              <div class="x"><b>Checkout does not take real money</b>
+                <p>Payments use a Stripe test key, so every order “succeeds” without charging.</p>
+                <div class="acts"><span>needs you</span><span class="lk">Show where</span></div></div>
+              <span class="chipx c-test">risk</span>
+            </div>
+          </section>
+        </div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section id="feature1" class="wrap">
+    <div class="sec">
+      <p class="lab">Part of Feature1</p>
+      <div>
+        <h2 class="h2">From intent to pull request.</h2>
+        <p class="lede">Feature1 holds the team’s decisions, customers and strategy. mvpfy turns its plans into pull requests on the product you already have.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div><p class="k"><b>#feature1</b>Intent to plan</p><h3>Decide what to build</h3><p>PRDs, user stories and the roadmap, from customer voice and strategy. <a href="https://feature1.ai">Visit feature1.ai</a></p></div>
+      <div><p class="k"><b>#mvpfy</b>Plan to pull request</p><h3>Build it, see it, ship it</h3><p>mvpfy desktop for one product manager, mvpfy Cloud for the whole team. <a href="#cloud">Desktop or Cloud</a></p></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="sec">
+      <p class="lab">Works with</p>
+      <div>
+        <h2 class="h2">Bring your own agent and your own stack.</h2>
+        <p class="lede">mvpfy drives the coding agent you already pay for, and runs whatever your product is built on.</p>
+        <ul class="tools"><li>Claude Code</li><li>Codex CLI</li><li>GitHub</li><li>GitLab</li><li>Docker</li><li>Postgres</li><li>Redis</li><li>MailHog</li><li>VS Code</li><li>Feature1</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare" class="wrap">
+    <div class="sec">
+      <p class="lab">How it compares</p>
+      <h2 class="h2">mvpfy, Cursor, Lovable and Replit do different jobs.</h2>
+    </div>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Comparison table">
+      <table role="table">
+        <thead><tr role="row"><th scope="col" role="columnheader"></th><th scope="col" role="columnheader" class="us">mvpfy</th><th scope="col" role="columnheader">Cursor / Windsurf</th><th scope="col" role="columnheader">Lovable / Replit</th></tr></thead>
+        <tbody>
+          <tr role="row"><th scope="row" role="rowheader">Built for</th><td role="cell" class="us" data-l="mvpfy">Product managers</td><td role="cell" data-l="Cursor / Windsurf">Engineers</td><td role="cell" data-l="Lovable / Replit">Builders of new apps</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Unit of work</th><td role="cell" class="us" data-l="mvpfy">A product change or user story</td><td role="cell" data-l="Cursor / Windsurf">A file / a diff</td><td role="cell" data-l="Lovable / Replit">A prompt</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Codebase</th><td role="cell" class="us" data-l="mvpfy">Your existing product</td><td role="cell" data-l="Cursor / Windsurf">Your existing product</td><td role="cell" data-l="Lovable / Replit">New, generated</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Where it runs</th><td role="cell" class="us" data-l="mvpfy">Locally, in Docker</td><td role="cell" data-l="Cursor / Windsurf">Locally</td><td role="cell" data-l="Lovable / Replit">Their cloud</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Output</th><td role="cell" class="us" data-l="mvpfy">A running app + a pull request</td><td role="cell" data-l="Cursor / Windsurf">Reviewed diffs</td><td role="cell" data-l="Lovable / Replit">A deployed app</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Who reviews</th><td role="cell" class="us" data-l="mvpfy">Your engineers, via the PR</td><td role="cell" data-l="Cursor / Windsurf">The engineer, inline</td><td role="cell" data-l="Lovable / Replit">Nobody / you</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tablenote">Cursor makes engineers faster. Lovable builds new things. mvpfy makes PMs shippers on the product that already exists.</p>
+  </section>
+
+  <section id="faq" class="wrap">
+    <div class="sec" style="align-items:start">
+      <h2 class="h2">Questions, answered plainly.</h2>
+      <div class="faq">
+      <details>
+        <summary>What is mvpfy?</summary>
+        <p>mvpfy by Feature1 is a free, open-source desktop IDE for product managers. It runs your company’s existing product on your machine, applies changes you describe in plain language with an AI coding agent, and ships them as pull requests your engineers review.</p>
+      </details>
+      <details>
+        <summary>What is mvpfy Cloud?</summary>
+        <p>mvpfy Cloud is Feature1’s software factory: hosted runners build features planned in Feature1, check them and open the pull requests, and every build gets a test link the whole team can try.</p>
+      </details>
+      <details>
+        <summary>What is a software factory?</summary>
+        <p>A system that turns agreed plans into checked, reviewed software as a repeatable line: plans in, pull requests out, with tests as the gate. mvpfy Cloud is Feature1’s. <a href="/blog/what-is-a-software-factory.html">Read more</a></p>
+      </details>
+      <details>
+        <summary>How much does mvpfy cost?</summary>
+        <p>The desktop app is free and MIT-licensed, and stays that way. mvpfy Cloud is $5 per runner-hour with a $50 monthly minimum and no seats; a 12-story feature takes about 3 runner-hours. The coding agent runs on your own Claude Code or Codex plan.</p>
+      </details>
+      <details>
+        <summary>I already have Claude Code or Codex. Why mvpfy?</summary>
+        <p>Claude Code and Codex write the code; mvpfy runs your product, plans the work, keeps each feature on its own git worktree, checks it with your tests and ships a pull request, on the agent you already pay for. <a href="/blog/claude-code-codex-why-mvpfy.html">Read why</a></p>
+      </details>
+      <details>
+        <summary>How is mvpfy different from Feature1?</summary>
+        <p>Feature1 holds a team’s ongoing decisions, customers and strategy, and plans the work. mvpfy builds it: it plans one feature from a prompt and turns plans into working software and pull requests.</p>
+      </details>
+      <details>
+        <summary>How is mvpfy different from Cursor or Windsurf?</summary>
+        <p>Cursor and Windsurf help engineers edit code. mvpfy is for the person who owns the product: the unit of work is a product change, and the output is a running app and a pull request.</p>
+      </details>
+      <details>
+        <summary>How is mvpfy different from Lovable or Replit?</summary>
+        <p>Lovable and Replit build new apps in their cloud. mvpfy works on the product your company already has, from your own repositories, and changes leave as reviewed pull requests rather than deploys.</p>
+      </details>
+      <details>
+        <summary>Does my code leave my machine?</summary>
+        <p>Not with the desktop app: repositories clone locally and the product runs in local Docker. The agent sends the code it needs to its model under your own Anthropic or OpenAI account.</p>
+      </details>
+      <details>
+        <summary>Where does my code run on mvpfy Cloud?</summary>
+        <p>In your workspace’s own isolated containers, network and storage. The agent’s sandbox never holds your GitHub or Feature1 sign-ins, and test links use sample data unless you connect your own.</p>
+      </details>
+      <details>
+        <summary>What do I need to run mvpfy?</summary>
+        <p>git, the GitHub CLI, Docker Desktop and Claude Code (Codex is optional). mvpfy checks for them on first launch and installs what is missing on macOS and Windows.</p>
+      </details>
+      <details>
+        <summary>Does mvpfy work with my existing repositories?</summary>
+        <p>Yes, that is the point. Add GitHub or GitLab URLs or a local folder; products of several repositories run together, with open-source stand-ins for anything missing.</p>
+      </details>
+    </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="oss">
+      <div>
+        <h2 class="h2">Built in the open, the way it works.</h2>
+        <p class="lede">mvpfy was made by a product owner directing coding agents, with CI, tests and a documented
+        architecture. Issues and pull requests are welcome from people and agents alike.</p>
+        <div class="cta">
+          <a class="btn btn-dark" href="https://github.com/feature1-ai/mvpfy.ai">Star on GitHub</a>
+          <a class="btn btn-line" href="https://github.com/feature1-ai/mvpfy.ai/blob/main/CONTRIBUTING.md">Contributing guide</a>
+        </div>
+      </div>
+      <div class="term" aria-label="Run from source">
+        <div class="t-top">Run from source</div>
+<pre><span class="p">$</span> git clone https://github.com/feature1-ai/mvpfy.ai.git
+<span class="p">$</span> cd mvpfy.ai &amp;&amp; npm install
+<span class="p">$</span> npm run dev</pre>
       </div>
     </div>
   </section>
 
   <section class="fin">
-    <div class="wrap">
-      <h2>Ship your next change yourself.</h2>
-      <p class="lede" style="margin-left:auto;margin-right:auto">Free, open source and local. Your
-      engineers still get the last word — in the PR. For a whole team’s plans, mvpfy Cloud builds them
-      for you.</p>
-      <div class="cta">
-        <a class="btn btn-primary btn-lg" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest"><svg class="icon"><use href="#i-download"/></svg><span>Download mvpfy</span></a>
-        <a class="btn btn-line btn-lg" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cta" data-cloud-access>Book a call about Cloud</a>
-      </div>
+    <h2 class="h2">Ship your next change yourself.</h2>
+    <p class="lede">Free, open source and local. For a whole team’s plans, mvpfy Cloud builds them for you.</p>
+    <div class="cta">
+      <a class="btn btn-ink btn-lg" data-download href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">Download mvpfy</a>
+      <a class="btn btn-glass btn-lg" href="https://cal.com/abdul-rahman-kadharshah-l83d5i/mvpfy-cloud?metadata[source]=mvpfy-site-cta">Book a call about Cloud</a>
+    </div>
+    <div class="scene">
+      <img class="sand far" src="media/dunes-far.webp" width="1400" height="459" alt="" loading="lazy">
+      <p class="word" aria-hidden="true"><span class="w-in" style="--d:0.00s">M</span><span class="w-in" style="--d:0.08s">V</span><span class="w-in" style="--d:0.16s">P</span><span class="w-in" style="--d:0.24s">F</span><span class="w-in" style="--d:0.32s">Y</span></p>
+      <img class="sand mid" src="media/dunes-mid.webp" width="2400" height="787" alt="" loading="lazy">
+      <img class="sand near" src="media/dunes-near.webp" width="1000" height="328" alt="" loading="lazy">
     </div>
   </section>
 </main>
 
-<footer>
+<footer class="big">
   <div class="wrap">
-    <div class="cols">
-      <div class="about">
-        <img class="logo-dark" src="logo-dark.svg" alt="#mvpFY">
-        <img class="logo-light" src="logo.svg" alt="#mvpFY">
-        <p><b>mvpfy by <a href="https://feature1.ai" style="display:inline;margin:0;color:var(--body)">Feature1</a></b>: the open-source IDE for product managers, and mvpfy Cloud, the software factory for teams.</p>
-      </div>
-      <div>
-        <h4>Product</h4>
-        <a href="#how">How it works</a>
-        <a href="/prototype-to-production.html">Prototype → production</a>
-        <a href="#compare">Compare</a>
-        <a href="#cloud">mvpfy Cloud</a>
-        <a href="#faq">FAQ</a>
-        <a href="/blog/">Blog</a>
-      </div>
-      <div>
-        <h4>Project</h4>
-        <a href="https://github.com/feature1-ai/mvpfy.ai">GitHub</a>
-        <a href="https://github.com/feature1-ai/mvpfy.ai/releases">Releases</a>
-        <a href="https://github.com/feature1-ai/mvpfy.ai#readme">Docs</a>
-        <a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/CONTRIBUTING.md">Contributing</a>
-      </div>
-      <div>
-        <h4>Company</h4>
-        <a href="https://feature1.ai">feature1.ai</a>
-        <a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/LICENSE">MIT license</a>
-      </div>
-    </div>
+    <p class="about"><b>mvpfy by <a href="https://feature1.ai">Feature1</a></b>: the open-source IDE for product managers, and mvpfy Cloud, the software factory for teams.</p>
+    <div><h3>Product</h3><ul>
+      <li><a href="#cloud">mvpfy Cloud</a></li><li><a href="#how">How it works</a></li><li><a href="#compare">Compare</a></li><li><a href="#faq">FAQ</a></li>
+      <li><a href="/prototype-to-production.html">Prototype to production</a></li><li><a href="/blog/">Blog</a></li></ul></div>
+    <div><h3>Project</h3><ul>
+      <li><a href="https://github.com/feature1-ai/mvpfy.ai">GitHub</a></li><li><a href="https://github.com/feature1-ai/mvpfy.ai/releases">Releases</a></li>
+      <li><a href="https://github.com/feature1-ai/mvpfy.ai#readme">Docs</a></li><li><a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/CONTRIBUTING.md">Contributing</a></li></ul></div>
+    <div><h3>Company</h3><ul>
+      <li><a href="https://feature1.ai">feature1.ai</a></li><li><a href="https://github.com/feature1-ai/mvpfy.ai/blob/main/LICENSE">MIT license</a></li></ul></div>
     <p class="legal">© 2026 Feature 1 (OPC) Private Limited. mvpfy is free software under the MIT license.</p>
   </div>
 </footer>
 
-<script src="site.js"></script>
 <script>
-  (function () {
-    /* The hero's tabs: each shows the app doing one thing, and lights the
-       matching tab inside the drawn window. Arrow keys move between them. */
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.segmented [role="tab"]'));
-    function select(tab) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-      });
-      var key = tab.id.replace('t-', '');
-      document.querySelectorAll('.f-tabs [data-tab]').forEach(function (s) {
-        s.classList.toggle('on', s.dataset.tab === key);
-      });
-    }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener('click', function () { select(tab); });
-      tab.addEventListener('keydown', function (e) {
-        var next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
-        if (next === null) return;
-        var t = tabs[(next + tabs.length) % tabs.length];
-        select(t);
-        t.focus();
-      });
+  // Walkthrough: a pointer uses the workspace. Built from the same screens shown elsewhere on the page.
+  const demo = (() => {
+    const root = document.getElementById('demo'), view = root.querySelector('.demo-view');
+    const fitEl = document.querySelector('#overview-screen .fit').cloneNode(true);
+    const app = fitEl.querySelector('.app');
+    const wrap = (name, ...nodes) => { const v = document.createElement('div'); v.className = 'view'; v.dataset.v = name; v.append(...nodes); return v; };
+    const copy = q => document.getElementById('demo-screens').content.querySelector(q).cloneNode(true);
+    const plan = wrap('plan', copy('.pane'));
+    app.append(wrap('overview', app.querySelector('.pane')), plan, wrap('app', copy('.appv')));
+    const pristine = app.innerHTML;
+    view.append(fitEl);
+    const ptr = document.createElement('div');
+    ptr.className = 'ptr';
+    ptr.innerHTML = '<i></i><svg viewBox="0 0 24 24"><path d="M4 2.5v17.2l4.6-4.3 2.9 6.6 3.1-1.4-2.9-6.4h6.4z" fill="#fff" stroke="#0B0A0B" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+    const say = root.querySelector('.demo-head p');
+    const steps = [...root.querySelectorAll('.demo-steps button')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ASK = 'Add a “Download PDF” button to every row of the invoices list.';
+    const TEXT = ['See the running app, its ports, a demo login, your repos and the work you have planned.',
+                  'Open the board for a feature, then test a finished story in the running app.',
+                  'Ask for a change in plain language. The agent makes it and the app reloads.',
+                  'Ship it as a pull request. When a story tests well, you mark it Done.'];
+    const LONG = [4300, 4300, 9600, 8600];
+    let run = 0, seen = false, step = 0, px = view.clientWidth < 600 ? 250 : 620, py = 420, spent = 0;
+    const $ = q => app.querySelector(q);
+    const live = () => seen && !document.hidden;
+
+    // Time only passes while the walkthrough is on screen.
+    const tick = (ms, id, each) => new Promise((ok, stop) => {
+      let left = ms, last = performance.now();
+      const f = now => {
+        if (id !== run) return stop('jump');
+        const d = Math.min(now - last, 80); last = now;
+        if (live()) { left -= d; spent += d; bar(); each && each(1 - Math.max(left, 0) / ms); }
+        left > 0 ? requestAnimationFrame(f) : ok();
+      };
+      requestAnimationFrame(f);
     });
+    const bar = () => steps[step].lastElementChild.style.transform = `scaleX(${Math.min(1, spent / LONG[step])})`;
+    const show = name => {
+      app.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.dataset.v === name));
+      app.querySelectorAll('.tabs > span').forEach((t, i) => t.classList.toggle('on', i === ['overview', 'plan', 'app'].indexOf(name)));
+    };
+    const put = () => { ptr.style.transform = `translate(${px}px,${py}px)`; follow(); };
+    // On narrow screens the view slides sideways to keep the pointer in sight.
+    const follow = () => {
+      const over = fitEl.offsetWidth - view.clientWidth;
+      fitEl.style.transform = over > 4 ? `translateX(${-Math.max(0, Math.min(over, px / 1180 * fitEl.offsetWidth - view.clientWidth / 2))}px)` : '';
+    };
+    const at = el => {
+      const a = app.getBoundingClientRect(), b = el.getBoundingClientRect(), k = a.width / app.offsetWidth;
+      return [(b.left - a.left + b.width * .55) / k, (b.top - a.top + b.height * .55) / k];
+    };
+    const go = async (el, id, ms = 900) => {
+      const [x, y] = at(el), x0 = px, y0 = py, bend = Math.min(46, Math.hypot(x - x0, y - y0) * .1);
+      await tick(ms, id, t => {
+        const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, c = Math.sin(Math.PI * e) * bend;
+        px = x0 + (x - x0) * e; py = y0 + (y - y0) * e - c; put();
+      });
+      el.classList.add('hov');
+    };
+    const click = async (el, id) => {
+      await tick(180, id);
+      ptr.classList.remove('tap'); void ptr.offsetWidth; ptr.classList.add('tap'); el.classList.add('hit');
+      await tick(190, id); el.classList.remove('hit', 'hov');
+    };
+
+    const add = (html, cls) => { const d = document.createElement('div'); d.innerHTML = html; const n = d.firstElementChild; n.classList.add('pop'); $('.chat .msgs').append(n); return n; };
+    // Put the workspace in the state each step starts from.
+    let parts;
+    const stage = n => {
+      app.innerHTML = pristine; app.append(ptr); put();
+      parts = [...app.querySelectorAll('.chat .msgs > *')].map(e => e.outerHTML);
+      if (n < 3) { $('.chat .msgs').innerHTML = ''; app.querySelectorAll('.site .new').forEach(b => b.style.visibility = 'hidden'); }
+      show(['overview', 'plan', 'app', 'app'][n]);
+      if (say.textContent !== TEXT[n]) { say.textContent = TEXT[n]; say.animate([{opacity:0, transform:still ? 'none' : 'translateY(12px)'}, {}], {duration:450, easing:'ease-out'}); }
+      step = n; spent = 0;
+      steps.forEach((b, i) => { i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.lastElementChild.style.transform = `scaleX(${i < n ? 1 : 0})`; });
+    };
+    const signOff = () => {
+      const lanes = [...app.querySelectorAll('.lane')], card = lanes[2].querySelector('.sc');
+      card.querySelector('.two').remove(); card.querySelector('.sm').remove(); card.querySelector('.ac').remove();
+      card.classList.add('pop'); lanes[3].querySelector('.stack2').prepend(card);
+      lanes[2].querySelector('.lane-h .m').textContent = 0; lanes[3].querySelector('.lane-h .m').textContent = 3;
+      $('.bh p').textContent = '5 stories · 3 done'; $('.pill.sel .m:last-child').textContent = '3/5';
+    };
+    const acts = [
+      async id => {
+        await tick(700, id);
+        await go($('.ports .v'), id, 1000); await tick(650, id); $('.ports .v').classList.remove('hov');
+        const open = app.querySelector('[data-v=overview] .ch .lk');
+        await go(open, id, 900); await click(open, id); await tick(300, id);
+      },
+      async id => {
+        await tick(700, id);
+        const test = app.querySelector('.lane:nth-child(3) .two .bs');
+        await go(test, id, 1300); await tick(500, id); await click(test, id); await tick(600, id);
+      },
+      async id => {
+        const ta = $('.chat .ta'), send = $('.chat .cf .bp');
+        await tick(500, id); await go(ta, id, 900); await click(ta, id);
+        ta.textContent = ''; ta.classList.add('focus');
+        await tick(2300, id, t => ta.textContent = ASK.slice(0, Math.round(ASK.length * t)));
+        await go(send, id, 500); await click(send, id);
+        ta.classList.remove('focus'); ta.textContent = 'Ask about acme-billing, or describe a change…';
+        add(parts[0]); await tick(350, id);
+        const w = add('<div class="ai"><span class="dot pulse" style="width:6px;height:6px;background:var(--brand)"></span><span>Working…</span></div>');
+        await tick(1400, id); w.remove(); add(parts[1]);
+        app.querySelectorAll('.site .new').forEach(b => { b.style.visibility = ''; b.classList.add('pop'); });
+        await tick(600, id); add(parts[2]); await tick(1300, id);
+      },
+      async id => {
+        const ship = $('.chat .done .bs:last-child');
+        await tick(400, id); await go(ship, id, 900); await click(ship, id);
+        const bt = $('.chat .done .bt'); bt.innerHTML = '<span style="padding:0;color:var(--body);display:flex;align-items:center">Shipping a pull request…</span>';
+        await tick(1100, id);
+        bt.innerHTML = '<span class="m pop" style="padding:0;color:var(--go);font-size:11px;display:flex;align-items:center">github.com/acme/billing-web/pull/89</span>';
+        await tick(900, id);
+        const tab = app.querySelector('.tabs > span:nth-child(2)');
+        await go(tab, id, 1000); await click(tab, id); show('plan'); await tick(500, id);
+        const dn = $('.sc .dn'); await go(dn, id, 1000); await click(dn, id); signOff();
+        await tick(1700, id);
+      }];
+
+    const start = async n => {
+      const id = ++run;
+      try { for (;; n = (n + 1) % 4) { stage(n); await acts[n](id); } }
+      catch (e) { if (e !== 'jump') throw e; }
+    };
+    steps.forEach((b, i) => b.addEventListener('click', () => start(i)));
+    new IntersectionObserver(es => seen = es[es.length - 1].isIntersecting, {threshold:.25}).observe(view);
+    addEventListener('resize', follow);
+    start(0);
+    return {start};
   })();
+
+  // Phone menu closes after a choice, on Escape and on an outside tap.
+  const menu = document.querySelector('.menu');
+  menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
+  addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+
+  // App screens are drawn at their real width and scaled to fit the frame.
+  const fits = [...document.querySelectorAll('.fit')];
+  const fit = () => fits.forEach(f => {
+    const s = f.firstElementChild, w = parseFloat(getComputedStyle(s).width);
+    const k = Math.min(1, f.clientWidth / w);
+    s.style.transform = `scale(${k})`;
+    f.style.height = (s.offsetHeight * k) + 'px';
+  });
+  addEventListener('resize', fit); fit();
+  if (document.fonts) document.fonts.ready.then(fit);
+
+  // Scrolling moves each depth of the hero at its own speed, so the screen rises clear of the sand.
+  const depth = [['.hero .rise', -.07], ['.hero .sand.far', .03], ['.hero .sand.mid', .06], ['.hero .sand.near', .16]].map(([q, v]) => [document.querySelector(q), v]);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let queued = false;
+    const move = () => { queued = false; const y = Math.min(scrollY, 900); depth.forEach(([el, v]) => el.style.transform = `translateY(${y * v}px)`); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(move); } }, {passive:true});
+    move();
+  }
+
+  // Headings reveal word by word when they come into view. Screen readers get the plain sentence.
+  const reveal = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.remove('w-wait'); reveal.unobserve(e.target); }
+  }), {rootMargin:'0px 0px -80px 0px'});
+  document.querySelectorAll('main > section .h2, .demo-head h2').forEach(h => {
+    const text = h.textContent.trim().replace(/\s+/g, ' '), sr = document.createElement('span'), seen = document.createElement('span');
+    sr.className = 'w-sr'; sr.textContent = text; seen.setAttribute('aria-hidden', 'true');
+    text.split(' ').forEach((w, i) => {
+      const clip = document.createElement('span'), word = document.createElement('span');
+      clip.className = 'w-clip'; word.className = 'w-in'; word.textContent = w; word.style.setProperty('--d', i * .05 + 's');
+      clip.append(word); seen.append(i ? ' ' : '', clip);
+    });
+    h.replaceChildren(sr, seen); h.classList.add('w-wait'); reveal.observe(h);
+  });
+  // The closing name rises out of the sand once enough of the scene is showing.
+  const word = document.querySelector('.word');
+  word.classList.add('w-wait');
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { word.classList.remove('w-wait'); o.disconnect(); } }, {threshold:.5}).observe(word);
+
+  // Download buttons name the visitor's system. Phones keep the plain label: there is no phone app.
+  const ua = navigator.userAgent;
+  const os = /Android|iPhone|iPad|Mobile/.test(ua) ? '' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  if (os) document.querySelectorAll('[data-download]').forEach(a => a.textContent = 'Download for ' + os);
 </script>
 </body>
 </html>
