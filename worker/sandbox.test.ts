@@ -294,7 +294,7 @@ describe("the sandbox's temporary files", () => {
 
   it('is under the root, by default', () => {
     expect(sandboxServerConfigFrom({ MVPFY_SANDBOX_TOKEN: TOKEN }, '/w').tmpDir).toBe(
-      '/w/tmp/sandbox'
+      path.join('/w', 'tmp', 'sandbox')
     );
   });
 });

@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -6,6 +7,10 @@ import { Git, looksLikeSecret, parseStatus, removeThroughEngine, withCloneLock }
 import { ScriptedRunner, ShellRunner } from './exec';
 import { ExecutionRepository } from '../shared/runner/contract';
 import { Layout } from './layout';
+
+// The worker runs on Linux and macOS only (index.ts): its shell quoting and
+// file permissions are checked where it runs.
+const POSIX = process.platform !== 'win32';
 
 const z = (...entries: string[]) => entries.join('\0') + '\0';
 
@@ -128,7 +133,7 @@ describe('one runner at a time in a shared clone', () => {
 });
 
 describe("a checkout a product's root-run container wrote into", () => {
-  it('is emptied through the engine when the worker may not remove it', async () => {
+  it.runIf(POSIX)('is emptied through the engine when the worker may not remove it', async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mvpfy-stubborn-'));
     const locked = path.join(root, 'previews', 'pabcdefghijkl', 'backend', 'uploads');
     try {
@@ -165,9 +170,9 @@ describe("a checkout a product's root-run container wrote into", () => {
   });
 });
 
-describe('catching a build up with its base branch (real git)', () => {
+describe.runIf(POSIX)('catching a build up with its base branch (real git)', () => {
   const sh = (cwd: string, cmd: string) =>
-    require('node:child_process').execSync(cmd, {
+    execSync(cmd, {
       cwd,
       encoding: 'utf8',
       env: {
