@@ -747,7 +747,7 @@
   .faq summary{transition:color .16s ease}
   @media(hover:hover){
     .btn:hover{scale:1.02}
-    .tile:not(.glow):hover{background:#1F1D22}
+    .tile:not(.glow,.cloud):hover{background:#1F1D22}
     .tile:hover svg{translate:0 -4px}
     .faq summary:hover{color:#fff}
   }
@@ -867,6 +867,38 @@
     footer.big .about a{min-height:0;display:inline;margin:0}
     footer.big li a{display:inline-flex;padding:0}
     footer.big .legal{margin-top:0}
+  }
+
+  /* ── Comparison: mvpfy stands in front as the purple card, the others sit behind as plain ones ── */
+  @media(min-width:701px){
+    .tablewrap{margin-top:44px;padding:28px 0;overflow:visible}
+    table{position:relative;isolation:isolate;min-width:0;display:grid;grid-template-columns:minmax(120px,.62fr) minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.1fr);column-gap:14px}
+    thead,tbody,tr{display:contents}
+    table::before,thead::before,thead::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:20px;background:var(--soft)}
+    thead::before{grid-column:3/4}
+    thead::after{grid-column:4/5}
+    table::before{grid-column:2/3;inset:-28px 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+      background:radial-gradient(52% 32% at 100% 2%,#B677EA,transparent 100%),radial-gradient(44% 40% at 58% 0%,#0E0811,transparent 100%),radial-gradient(70% 38% at 0% 12%,#6C3F92,transparent 100%),linear-gradient(180deg,#432560,#1d1027 82%)}
+    th,td{position:relative;margin:0 28px;padding:22px 0;border-color:rgba(255,255,255,.08)}
+    tbody th{margin:0;border-color:var(--line2)}
+    thead th{display:flex;align-items:flex-end;padding:28px 0 24px;font-size:19px;letter-spacing:-.015em;color:var(--ink);border-color:rgba(255,255,255,.08)}
+    thead th:first-child{margin:0;border-color:var(--line2)}
+    thead th.us{font-size:30px;font-weight:400;letter-spacing:-.03em;line-height:1}
+    .us{border-color:rgba(255,255,255,.16)}
+    tbody td.us{color:#fff;font-size:17px}
+    tbody tr:last-child > *{border-bottom:0}
+    .tablenote{margin-top:28px}
+  }
+  @media(min-width:701px) and (max-width:1080px){
+    th,td{margin:0 18px}
+    thead th{font-size:16px}
+  }
+  @media(max-width:700px){
+    td{padding:6px 16px;grid-template-columns:130px 1fr}
+    td::before{white-space:nowrap}
+    td.us{margin-bottom:8px;padding:15px 16px;border-radius:14px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+      background:radial-gradient(40% 120% at 100% 0%,#8D55BD,transparent 100%),linear-gradient(100deg,#5A3380,#2A1739 78%)}
+    td.us::before{color:#fff}
   }
   /* ── Nav: dark grey frosted glass ──
      The glass sits on ::before, not on the bar itself: an element with
