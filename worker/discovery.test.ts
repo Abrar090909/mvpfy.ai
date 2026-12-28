@@ -294,7 +294,8 @@ describe("an AI agent's eval command", () => {
     ]);
   });
 
-  it('leaves out an evals/run nobody may execute', () => {
+  // Windows has no executable bit to leave off.
+  it.runIf(process.platform !== 'win32')('leaves out an evals/run nobody may execute', () => {
     files({ 'package.json': JSON.stringify({ scripts: { test: 'vitest' } }), 'evals/run': 'x' });
     fs.chmodSync(path.join(root, 'evals/run'), 0o644);
     expect(evalsOf()).toEqual([]);

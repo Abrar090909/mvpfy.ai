@@ -1501,7 +1501,7 @@ export async function productMapCommand(part: 'all' | 'classes' = 'all'): Promis
     const changes = churn(history.stdout);
     for (const rel of listed.get(c.dir) ?? []) {
       if (!isMappedCode(rel)) continue;
-      let lines = 0;
+      let lines: number;
       try {
         const text = fs.readFileSync(path.join(c.dir, rel), 'utf8');
         lines = text.split('\n').length;
@@ -1641,7 +1641,7 @@ export async function askCommand(id: string): Promise<number> {
     questionsFile: path.join(dir, `${id}.questions.md`),
     timeoutMs: 20 * 60_000,
   });
-  let raw: unknown = null;
+  let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(outFile, 'utf8'));
   } catch {
