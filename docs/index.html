@@ -66,7 +66,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&text=MVPFY&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
 <style>
   /* Grey sky, black sand, one purple light. Every colour comes from mvpfy's own palette (tailwind.config.cjs), and the
@@ -110,7 +111,7 @@
   .nav .pill-bar{pointer-events:auto;max-width:1040px;margin:0 auto;height:54px;display:flex;align-items:center;gap:16px;
        padding:0 6px 0 22px;border-radius:999px;background:#0B0A0B;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.28)}
   .brand{display:flex;align-items:center;gap:12px}
-  .brand img{height:22px;display:block}
+  .brand img{height:29px;display:block}
   .brand .by{font-size:13.5px;color:var(--muted);white-space:nowrap}
   .brand .by a{color:var(--body)}
   .brand .by a:hover{color:var(--ink)}
@@ -149,7 +150,7 @@
        -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2),0 8px 22px rgba(12,9,14,.2)}
   .hero .who i{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:linear-gradient(180deg,#fff,rgba(255,255,255,.76));color:#1A1917;font-style:normal;font-size:10px;font-weight:600}
-  .hero h1{font-size:clamp(40px,min(5.2vw,10.8vh),90px);font-weight:400;letter-spacing:-.022em;line-height:1.09;color:#fff;margin-top:clamp(22px,4.5vh,44px)}
+  .hero h1{--line:clamp(40px,min(5.2vw,10.8vh),90px);font-size:calc(var(--line)*1.08);font-weight:400;letter-spacing:-.022em;line-height:calc(var(--line)*1.09);color:#fff;margin-top:clamp(22px,4.5vh,44px)}
   .hero h1 > [aria-hidden] > span{display:block}
   .hero .sub{max-width:640px;margin:clamp(20px,4.5vh,42px) auto 0;font-size:18px;line-height:1.55;color:rgba(255,255,255,.9)}
   .hero .cta{justify-content:center;margin-top:clamp(28px,5.8vh,56px)}
@@ -580,7 +581,7 @@
   .hero .rise{animation:m-fade 1s cubic-bezier(.25,1,.5,1) .95s backwards}
   .word .w-in{animation-duration:1s}
   /* Code, branch, running app: the work, set into the headline */
-  .h1-icons{display:inline-flex;vertical-align:.12em;margin:0 .08em}
+  .h1-icons{display:inline-flex;vertical-align:.133em;margin:0 .06em}
   .h1-icon{position:relative;display:grid;place-items:center;width:.76em;height:.76em;border-radius:50%;background:#fff;
       box-shadow:0 0 0 .035em #fff,0 0 0 calc(.035em + 1px) rgba(12,9,14,.16),0 .1em .26em -.08em rgba(12,9,14,.5);animation:m-fade .55s cubic-bezier(.34,1.56,.64,1) var(--d,0s) backwards}
   .h1-icon + .h1-icon{margin-left:-.2em}
@@ -668,21 +669,11 @@
     .nav .brand a:first-child{padding:11px 0}
   }
 
-  /* ── Display type: Bricolage Grotesque, lit from above. Line two picks up the lavender of the mvpfy mark. ── */
-  :root{--display:"Bricolage Grotesque",var(--sans)}
-  .hero h1,.h2,.demo-head h2,.steps h3,.tile h3,.figs dd,.word{font-family:var(--display)}
-  .hero h1{font-weight:600;letter-spacing:-.018em;filter:drop-shadow(0 2px 1px rgba(20,14,28,.26)) drop-shadow(0 12px 24px rgba(20,14,28,.2))}
-  .h2,.demo-head h2{font-weight:600;letter-spacing:-.018em}
-  .steps h3,.tile h3{font-weight:600;letter-spacing:-.008em}
-  .figs dd{font-weight:500;letter-spacing:-.03em}
-  .word{font-weight:700;letter-spacing:-.015em}
-  .hero h1 .w-in,.fin .h2 .w-in,.word .w-in{--lit:linear-gradient(180deg,#fff 34%,#D6CEDF 88%);background:var(--lit);-webkit-background-clip:text;background-clip:text;color:transparent;
-       padding:0 .05em .04em;margin:0 -.05em -.04em}
-  .hero h1 .lav .w-in{--lit:linear-gradient(180deg,#F7F0FC 24%,#CDAFEA 84%)}
-  .word .w-in{--lit:linear-gradient(180deg,#fff 20%,#E6DAF1 55%,#C3A3E2 96%);padding:0 .04em;margin:0 -.04em}
-  @media(min-width:701px){.sec:has(.faq){grid-template-columns:minmax(0,1.2fr) minmax(0,2fr)}}
-  @media(max-width:700px){.hero h1{font-size:clamp(28px,calc(11.4vw - 5px),46px)}}
+  /* The closing name alone has its own typeface and is lit from above, down to the lavender of the mvpfy mark */
+  .word{font-family:"Bricolage Grotesque",var(--sans);font-weight:700;letter-spacing:-.015em}
+  .word .w-in{background:linear-gradient(180deg,#fff 20%,#E6DAF1 55%,#C3A3E2 96%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .04em;margin:0 -.04em}
   .word .w-in:last-child{margin-left:-.005em}
+  @media(max-width:700px){.hero h1{font-size:clamp(33px,10.6vw,44px)}}
   /* ── Nav: dark grey frosted glass ──
      The glass sits on ::before, not on the bar itself: an element with
      backdrop-filter would stop the menu inside it from blurring the page. */
@@ -763,7 +754,7 @@
 <main>
   <header class="hero">
     <p class="who"><i aria-hidden="true">F1</i>Free and open source, by feature1</p>
-    <h1><span class="w-sr">The IDE for product managers.</span><span aria-hidden="true"><span><span class="w-clip"><span class="w-in" style="--d:0.45s">The</span></span> <span class="w-clip"><span class="w-in" style="--d:0.53s">IDE</span></span> <span class="h1-icons"><span class="h1-icon" style="--d:0.80s"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 3 12l5.5 5.5M15.5 6.5 21 12l-5.5 5.5"/></svg></span><span class="h1-icon" style="--d:0.92s"><svg viewBox="0 0 24 24"><path d="M6.5 3.5v11.6M17.5 9a8.6 8.6 0 0 1-8.4 8.6"/><circle cx="6.5" cy="17.8" r="2.7"/><circle cx="17.5" cy="6.3" r="2.7"/></svg></span><span class="h1-icon" style="--d:1.04s"><svg viewBox="0 0 24 24"><path d="M7.5 4.6v14.8L19.6 12z" fill="currentColor"/></svg></span></span> <span class="w-clip"><span class="w-in" style="--d:0.61s">for</span></span></span> <span class="lav"><span class="w-clip"><span class="w-in" style="--d:0.69s">product</span></span> <span class="w-clip"><span class="w-in" style="--d:0.77s">managers.</span></span></span></span></h1>
+    <h1><span class="w-sr">The IDE for product managers.</span><span aria-hidden="true"><span><span class="w-clip"><span class="w-in" style="--d:0.45s">The</span></span> <span class="w-clip"><span class="w-in" style="--d:0.53s">IDE</span></span> <span class="h1-icons"><span class="h1-icon" style="--d:0.80s"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 3 12l5.5 5.5M15.5 6.5 21 12l-5.5 5.5"/></svg></span><span class="h1-icon" style="--d:0.92s"><svg viewBox="0 0 24 24"><path d="M6.5 3.5v11.6M17.5 9a8.6 8.6 0 0 1-8.4 8.6"/><circle cx="6.5" cy="17.8" r="2.7"/><circle cx="17.5" cy="6.3" r="2.7"/></svg></span><span class="h1-icon" style="--d:1.04s"><svg viewBox="0 0 24 24"><path d="M7.5 4.6v14.8L19.6 12z" fill="currentColor"/></svg></span></span> <span class="w-clip"><span class="w-in" style="--d:0.61s">for</span></span></span> <span><span class="w-clip"><span class="w-in" style="--d:0.69s">product</span></span> <span class="w-clip"><span class="w-in" style="--d:0.77s">managers.</span></span></span></span></h1>
     <p class="sub">Run your product locally, describe a change, ship it as a pull request.</p>
     <div class="cta">
       <a class="btn btn-ink btn-lg" href="https://github.com/feature1-ai/mvpfy.ai/releases/latest">Download for macOS, beta</a>
